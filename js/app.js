@@ -30,17 +30,17 @@ store.onNote=m=>{const n=$("#note");n.textContent=m;n.hidden=!m};
 /* ---- 小元件 ---- */
 const rel=k=>k===today?"Today":k===addDays(today,1)?"Tomorrow":k===addDays(today,-1)?"Yesterday":DN[dow(k)].slice(0,3)+", "+md(k);
 /* 打勾那排：週和月的目標、每天做過的事。做過的事只有年度目標沒有勾選框 */
-const row=t=>`<li class="task${t.d?" done":""}">${t.id?`<button class="tick" data-tick="${esc(t.id)}" aria-pressed="${!!t.d}" aria-label="Done: ${esc(t.t)}"><i>${Y27.xst()}</i></button><button class="txt" data-edit="${esc(t.id)}">`:`<span class="tick"><i>${Y27.xst()}</i></span><button class="txt" data-goal="${t.goal}">`}${esc(t.t)}</button></li>`;
+const row=t=>`<li class="task${t.d?" done":""}">${t.id?`<button class="tick" data-tick="${esc(t.id)}" aria-pressed="${!!t.d}" aria-label="Done: ${esc(t.t)}"><i></i></button><button class="txt" data-edit="${esc(t.id)}">`:`<span class="tick"><i></i></span><button class="txt" data-goal="${t.goal}">`}<span>${esc(t.t)}</span></button></li>`;
 const rows=(x,e)=>x.length?`<ul class="tasks">${x.map(row).join("")}</ul>`:e?`<p class="empty">${e}</p>`:"";
 /* 首頁的一件事：一顆點和一行字 */
-const block=t=>`<li class="blk" data-c="${esc(t.c||"study")}"><button class="tick" data-tick="${esc(t.id)}" aria-pressed="false" aria-label="Done: ${esc(t.t)}"><i>${Y27.xst()}</i></button><button class="txt" data-edit="${esc(t.id)}">${esc(t.t)}${t.k<today?`<small>From ${rel(t.k).replace(/^Y/,"y")}</small>`:""}</button></li>`;
+const block=t=>`<li class="blk" data-c="${esc(t.c||"study")}"><button class="tick" data-tick="${esc(t.id)}" aria-pressed="false" aria-label="Done: ${esc(t.t)}"><i></i></button><button class="txt" data-edit="${esc(t.id)}"><span>${esc(t.t)}</span>${t.k<today?`<small>From ${rel(t.k).replace(/^Y/,"y")}</small>`:""}</button></li>`;
 const adder=(id,l)=>`<form class="add big" data-add="${id}"><input class="input" aria-label="${l}" placeholder="${l}" maxlength="200" autocomplete="off" enterkeyhint="done"><button class="btn icon" aria-label="Add">${I.plus}</button></form>`;
 const goalRow=g=>`<li><button data-goal="${g.i}"><span class="${g.d?"done":""}">${esc(g.text||"Not written yet")}</span><small>${g.goal&&!g.d?`${g.n} / ${g.goal}`:MN[g.m-1].slice(0,3)}</small></button></li>`;
 const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-d","data-tick","data-edit","data-goal","data-ungoal","data-bingo","data-charm"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
 const seg=(p,x="")=>`<div class="wrap${x?" segx":""}" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bracelet"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${x}</div>`;
 /* 做完的一件事，最右邊放回去 */
 const back=t=>`<button class="bk-t" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungoal="${t.goal}"`} aria-label="Put back: ${esc(t.t)}">${S("undo",16)}</button>`;
-const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}"><span class="tick"><i>${Y27.xst()}</i></span><button class="txt" ${t.id?`data-edit="${esc(t.id)}"`:`data-goal="${t.goal}"`}>${esc(t.t)}</button>${back(t)}</li>`;
+const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}"><button class="txt" ${t.id?`data-edit="${esc(t.id)}"`:`data-goal="${t.goal}"`}><span>${esc(t.t)}</span></button>${back(t)}</li>`;
 /* 手機打開就看得到整個月：先排日期，剩下的高度全給海報；不夠高時日期格縮小一點 */
 const pageY=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
 const fitMonth=()=>{const pt=$(".ptop"),mc=$("#mcal .mc");let top=326,y=0;if(true){y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0;const room=()=>innerHeight-$("#nav").offsetHeight-8-(pageY(mc)+mc.offsetHeight-pageY(pt)-pt.offsetHeight)-pageY(pt);let H=room();if(H<200+y){mc.classList.add("tight");H=room()}H=Math.round(Math.max(132+y,Math.min(360+y,H)));pt.style.height=H+"px";top=pageY(pt)+H}else pt.style.height="";
