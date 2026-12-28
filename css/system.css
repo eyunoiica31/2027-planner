@@ -588,6 +588,13 @@ img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{tr
 .pg.c4 h3,.pg.t4 header h3{font-size:42px;line-height:44px;letter-spacing:0;text-shadow:0 0 8px rgb(90 61 71/.5)}.pg.t4 header h3{font-size:34px;line-height:36px;color:#5a3d47;text-shadow:0 0 6px rgb(90 61 71/.35)}.pg.cp.dg2.c4 h3{font-size:34px;line-height:36px;white-space:nowrap}
 .cp.c4 .rcs .rc-go{font-size:21px!important;letter-spacing:0;padding-inline:7px!important}.c4 .rc-go>span{padding:0!important}.dayhero.c4 h1{font-size:34px;line-height:36px}
 @media(max-width:350px){.cp.c4 .rcs .rc-go{font-size:18px!important;padding-inline:5px!important}.pg.cp.dg2.c4 h3{font-size:28px}}
+/* 頁尾說明：固定在最下面、一行、用那本書的字 */
+.pg.cp>p.cap,.pg.cp.emp>p.cap{position:absolute;left:36px;right:30px;bottom:24px;margin:0;padding:0;text-align:center;white-space:nowrap;font-family:var(--cf);font-weight:var(--cw);line-height:24px;letter-spacing:0}
+.lgf p,.orb>p{font-family:var(--cf);font-weight:var(--cw);white-space:nowrap}
+.pg.cp.emp:has(>p.cap){padding-bottom:64px}.pg.cp.emp>.rcg{margin-bottom:auto}
+.lgf{justify-content:center}.lgf p.cap{margin:0;text-align:center;line-height:24px;letter-spacing:0}
+.cap{opacity:1!important}.c2 .cap{-webkit-text-stroke:.4px currentColor}
+.pg.n5 .lgi .lgt{font-size:8.5px!important;letter-spacing:-.03em;padding:8px 3px 3px!important}.pg.n4 .lgi .lgt{font-size:10.5px!important;padding:9px 4px 4px!important}
 /* 手鍊 */
 .brace{position:relative;aspect-ratio:1;width:100%;margin:0 auto}
 .brace .chain{position:absolute;inset:16.5%;filter:drop-shadow(0 4px 4px rgb(40 30 20/.22))}
@@ -728,6 +735,8 @@ img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{tr
 .logf .rate{padding:4px}.logf .rate button{height:44px;padding:0}.logf .rate img.bst{width:34px;height:34px}
 :is(.c2,.c3,.c4) .stt b{font-size:26px!important;line-height:28px}.stps li:not(.wide) .stc{gap:8px}
 [data-theme=m04]{--g:#f5bfc7}.stps li:not(.wide) :is(.stt b){letter-spacing:0}:is(.c2,.c3,.c4) .stps li:not(.wide) .stt b{font-size:23px!important}
+/* 記電影和書的面板：上下左右都隔 16px，相框 2:3，跟右邊兩列一樣高 */
+.logf{grid-template-columns:96px minmax(0,1fr)}.logf>div{grid-template-rows:56px 1fr;gap:var(--space-2);align-content:stretch}.logf .field,.logf .field .input{margin:0;height:56px;min-height:0}.logf .field{display:block;padding:0}.logf .slot{width:96px;height:144px;aspect-ratio:auto}.logf .rate{align-items:center;margin:0}.logf+#f-w{margin-top:var(--space-1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}
