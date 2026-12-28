@@ -135,16 +135,17 @@ const board=()=>{const R=BOARD.r.map((r,i)=>{const v=store.vision.get("v"+i)||{}
 const pc=(n,t)=>(n/t*100).toFixed(3)+"%",at=(p,H)=>`left:${pc(p[0],100)};top:${pc(p[1],H)};width:${pc(p[2],100)};height:${pc(p[3],H)};z-index:${p[4]}`;
 const boardHTML=L=>L.P.map((p,i)=>{const ok=L.ok[i],c=L.over.has(i);return(c||L.own)&&!ok?"":`<button class="ph${c?" c":""}" data-ph="${i}" aria-label="Photo ${i+1}, ${ok?"change":"add"}" style="${at(p,L.H)}">${ok?`<img src="${ok}" alt="" draggable="false">`:""}</button>`}).join("")+`<p class="yr" aria-hidden="true" style="left:${L.y[0]}%;top:${pc(L.y[1],L.H)};width:${L.y[2]}%;z-index:${L.y[3]}"></p>`;
 const arrange=()=>{const L=board(),box=document.createElement("div");box.className="arr";box.setAttribute("role","dialog");box.setAttribute("aria-label","Arrange photos");
- box.innerHTML=`<header class="sh"><button class="btn second icon glass" data-x="no" aria-label="Cancel">${S("x")}</button><h2>Drag to move, pinch to resize</h2><button class="btn icon ok" data-x="ok" aria-label="Save">${S("check")}</button></header><div class="area"><div class="vision" id="avis">${boardHTML(L)}</div></div><div class="tools">${["Smaller","Bigger","Front","Back","Undo"].map(t=>`<button class="btn second" data-t="${t}">${t}</button>`).join("")}</div>`;
+ box.innerHTML=`<header class="sh"><button class="btn second icon glass" data-x="no" aria-label="Cancel">${S("x")}</button><h2>Drag to move, pinch to resize</h2><button class="btn icon ok" data-x="ok" aria-label="Save">${S("check")}</button></header><div class="area"><div class="vision" id="avis">${boardHTML(L)}</div></div><div class="tools">${["Smaller","Front","Undo","Bigger","Back","Reset"].map(t=>`<button class="btn second" data-t="${t}">${t}</button>`).join("")}</div>`;
  document.body.append(box);document.documentElement.style.overflow="hidden";const V=$("#avis",box),area=$(".area",box),yr=$(".yr",V);
  const size=()=>{const h=area.clientHeight-8,w=Math.min(area.clientWidth-32,h*100/L.H);V.style.width=w+"px";V.style.height=w*L.H/100+"px"};size();addEventListener("resize",size);
  /* 項目編號 -1 是 2027。每個項目 [左, 上, 寬, 高, 層] */
  const Y=[L.y[0],L.y[1],L.y[2],L.y[2]*100/376,L.y[3]],it=i=>i<0?Y:L.P[i],el=i=>i<0?yr:$(`[data-ph="${i}"]`,V),draw=i=>{const p=it(i),e=el(i);if(e)e.style.cssText=at(p,L.H)},all=()=>[-1,...L.P.keys()];
- let cur=null;const undo=[],snap=()=>{undo.push(JSON.stringify([L.P,Y]));if(undo.length>60)undo.shift();ui()},ui=()=>{$$("[data-t]",box).forEach(b=>b.disabled=b.dataset.t==="Undo"?!undo.length:cur===null)};
+ let cur=null;const undo=[],snap=()=>{undo.push(JSON.stringify([L.P,Y]));if(undo.length>60)undo.shift();ui()},ui=()=>{$$("[data-t]",box).forEach(b=>b.disabled=b.dataset.t==="Undo"?!undo.length:b.dataset.t==="Reset"?false:cur===null)};
  const pick=i=>{if(cur!==null)el(cur)?.classList.remove("on");cur=i;if(i!==null)el(i)?.classList.add("on");ui()};
  const keep=p=>{const m=6;p[0]=Math.max(m-p[2],Math.min(100-m,p[0]));p[1]=Math.max(m-p[3],Math.min(L.H-m,p[1]))};
  const scale=(p,w)=>{w=Math.max(8,Math.min(100,w));const k=w/p[2],cx=p[0]+p[2]/2,cy=p[1]+p[3]/2;p[2]=w;p[3]*=k;p[0]=cx-w/2;p[1]=cy-p[3]/2};
- const layer=(i,d)=>{const o=all().sort((a,b)=>it(a)[4]-it(b)[4]).filter(k=>k!==i);d>0?o.push(i):o.unshift(i);o.forEach((k,z)=>{it(k)[4]=z+1;draw(k)})};
+ /* 往上或往下一層：換到下一個有重疊到的項目的另一邊 */
+ const layer=(i,d)=>{const o=all().sort((a,b)=>it(a)[4]-it(b)[4]),n=o.indexOf(i),a=it(i),hit=k=>{const b=it(k);return Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])>.5&&Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])>.5};let k=n+d;while(k>=0&&k<o.length&&!hit(o[k]))k+=d;if(k<0||k>=o.length)return;o.splice(n,1);o.splice(k,0,i);o.forEach((q,z)=>{it(q)[4]=z+1;draw(q)});el(i).classList.add("on")};
  const pts=new Map();let g=null;const start=()=>{const a=[...pts.values()],p=it(cur);g={p:[...p],x:a.reduce((s,q)=>s+q.x,0)/a.length,y:a.reduce((s,q)=>s+q.y,0)/a.length,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,moved:g?.moved}};
  area.onpointerdown=e=>{e.preventDefault();if(pts.size>1)return;if(!pts.size){const t=e.target.closest(".ph,.yr");if(!t){pick(null);return}pick(t===yr?-1:+t.dataset.ph);g=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{area.setPointerCapture(e.pointerId)}catch{}start()};
  area.onpointermove=e=>{if(!pts.has(e.pointerId)||cur===null)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],u=V.clientWidth/100,x=a.reduce((s,q)=>s+q.x,0)/a.length,y=a.reduce((s,q)=>s+q.y,0)/a.length;
@@ -157,6 +158,7 @@ const arrange=()=>{const L=board(),box=document.createElement("div");box.classNa
  box.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-x],[data-t]");if(!b)return;const t=b.dataset.t;
   if(b.dataset.x){if(b.dataset.x==="ok"&&undo.length){const f=a=>a.map(n=>+n.toFixed(2)),old=store.meta.get("board")||null;store.save("meta","board",{j:JSON.stringify({H:+L.H.toFixed(2),p:L.P.map(p=>f([p[0],p[1],p[2],p[4]])),y:f([Y[0],Y[1],Y[2],Y[4]])})});toast("Board saved",()=>store.save("meta","board",old))}close()}
   else if(t==="Undo"){const o=JSON.parse(undo.pop());L.P=o[0];Y.splice(0,5,...o[1]);all().forEach(draw);if(cur!==null)el(cur)?.classList.add("on");ui()}
+  else if(t==="Reset"){snap();const D=Y27.collage(BOARD,L.R),k=L.H/D.H;D.P.forEach((p,i)=>{L.P[i]=[p[0],p[1]*k,p[2],p[3],p[4]]});Y.splice(0,5,BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],BOARD.yr[2]*100/376,60);all().forEach(draw);pick(null)}
   else if(cur!==null){if(t==="Front"||t==="Back"){snap();layer(cur,t==="Front"?1:-1)}else step(p=>scale(p,p[2]*(t==="Bigger"?1.08:1/1.08)))}};
  ui();$("[data-x=no]",box).focus()};
 /* 一次可以選很多張：第一張放進點到的那格，其他依序放進空格 */
