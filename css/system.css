@@ -519,8 +519,8 @@ button.tick::before{content:none}
 :is(.pg,.dayhero,.todo).c8{--pp:#7ccfc6;--ci:#0f4a4d;--mk:#c23a26;--mi:#fff}
 .c9{--pp:#a9d6ee;--ci:#2a1210;--mk:#b02f2c;--mi:#fff}.cp.c9 h3{letter-spacing:.02em}.c9 .gr{grid-auto-rows:44px;gap:0}.c9 .gr button{border:1px solid #2a1210;margin:0 -1px -1px 0;padding:0}.c9 .gr button span{width:100%;height:100%;border-radius:0}
 :is(.pg,.dayhero,.todo).c10{--pp:#fbf8f1}.c10 .gr button span{border-radius:0;clip-path:polygon(8% 6%,88% 0,100% 46%,92% 100%,18% 96%,0 54%)}.c10 .gr button:nth-child(2n) span{rotate:-8deg}.c10 .gr button:nth-child(3n) span{rotate:9deg}
-.c11{--pp:#f7f6f2;--mk:#ed773c}.cp.c11 h3{letter-spacing:-.075em}
-:is(.pg,.dayhero,.todo).c12{--pp:#2c6a50;--ci:#fbf8f1;--mk:#eac119}
+:is(.pg,.dayhero,.todo).c11{--pp:#7a3512;--ci:#fff3dc;--mk:#ffcf3a;--mi:#3a1505}.cp.c11 h3{letter-spacing:-.075em}
+:is(.pg,.dayhero,.todo).c12{--pp:#7a1020;--ci:#fdf5e6;--mk:#fdf5e6;--mi:#7a1020}
 @media(max-width:350px){.cp h3{font-size:var(--title)}.cp.c2 h3{font-size:38px}.c4 .gr button span{width:38px;height:38px}}
 /* 封面的紙紋已經印在圖裡 */
 .cf::before{content:none}
@@ -538,28 +538,28 @@ button.tick::before{content:none}
 .pg.th.cp{background-image:var(--pi);background-size:100% 100%}.dp.t5 .gst{margin-right:12px}.pg.th.dp{background-color:#faf6ec;background-image:var(--t-rough),var(--pi);background-size:auto,100% 100%}
 .pg.th.dp:is([data-pp=g],[data-pp=c],[data-pp=k]){background-image:var(--t-crumple),var(--pi);background-size:100% 100%,100% 100%}
 .dp.th header h3{font-family:var(--cf);font-weight:var(--cw);letter-spacing:-.03em}.dp:is(.t2,.t3) header h3{letter-spacing:0;font-size:30px}.dp.t2 header h3{-webkit-text-stroke:.5px currentColor}.dp.t6 header h3{font-style:italic}
-.cp.c6{--ci:#fff6e0}.cp.c5{--mk:rgb(255 255 255/.86)}.cp.c4{--mk:radial-gradient(circle,#eac119 30%,rgb(234 167 199/.9) 56%,transparent 74%)}
+.cp.c6{--ci:#fff6e0}.cp.c5{--mk:rgb(255 255 255/.86)}.cp.c4{--mk:radial-gradient(circle,#fffaf6 40%,rgb(255 250 246/.6) 56%,transparent 72%)}
 
 /* 月曆頁下面三個連結：字體和記號跟著當月封面 */
 .rcs{gap:6px}.cp .rcs .rc-go{display:inline-flex;align-items:center;justify-content:center;font-family:var(--cf);font-weight:var(--cw);font-size:14px;line-height:1;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;padding:0 6px}
 .rc-go>span{padding:5px 2px;border-bottom:1.5px solid}
 .cp.c2 .rcs .rc-go{font-size:19px;letter-spacing:0;-webkit-text-stroke:.35px}.c2 .rc-go>span{border-bottom:1px solid;border-radius:0 0 50% 50%/0 0 7px 7px}
 .cp.c3 .rcs .rc-go{font-size:20px;letter-spacing:0}.c3 .rc-go>span{border-bottom:2px solid #a92f2f}
-.c4 .rc-go>span{border:0;border-radius:8px;padding:8px 10px;background:#fdf3dc}.cp.c4 .rcs{gap:0}.cp.c4 .rcs .rc-go{font-size:13px;padding:0 4px}
+.c4 .rc-go>span{border:0;text-shadow:0 0 7px rgb(90 61 71/.55)}.cp.c4 .rcs{gap:0}.cp.c4 .rcs .rc-go{font-size:13px;padding:0 4px}
 .cp.c5 .rcs .rc-go{font-size:14px}.c5 .rc-go>span{border:0}.c5 .rc-go:nth-child(2)>span{translate:0 7px}.c5 .rc-go:nth-child(3)>span{translate:0 -4px}
 .cp.c6 .rcs .rc-go{font-style:italic}.c6 .rc-go>span{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='6'%3E%3Cpath d='M1 .8L5.4 5.2M5.4 .8L1 5.2' stroke='%23f0665e' stroke-width='1.5'/%3E%3C/svg%3E") 0 100%/7px 6px repeat-x;padding-bottom:10px}
 .c7 .rc-go>span{border:1px solid #4aa3c4;padding:7px 8px;background:linear-gradient(#4aa3c4,#4aa3c4) 0 0/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 100% 0/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 0 100%/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 100% 100%/4px 4px;background-repeat:no-repeat}.cp.c7 .rcs{gap:0}.cp.c7 .rcs .rc-go{font-size:13px;padding:0 4px}
 .c8 .rc-go>span{border:0;border-radius:3px;padding:8px 9px;color:#3f2606;background:linear-gradient(160deg,#f8e0ae,#d9a95a 55%,#f0cf8e);box-shadow:inset 0 1px 0 #fff3d2,inset 0 -1px 0 #94601f,0 1px 2px rgb(20 60 60/.4)}.cp.c8 .rcs{gap:0}.cp.c8 .rcs .rc-go{font-size:13px;padding:0 4px}
 .cp.c9 .rcs{gap:0}.cp.c9 .rcs .rc-go{font-size:16px;letter-spacing:.02em;padding:0}.c9 .rc-go>span{border:1px solid;margin-right:-1px;padding:8px 9px;background:#fbf8f1}
 .cp.c10 .rcs .rc-go{font-size:13px;padding:0 3px}.c10 .rc-go>span{border:0;padding:8px 10px;background:#eac119;clip-path:polygon(3% 8%,97% 0,100% 88%,5% 100%)}.c10 .rc-go:nth-child(2)>span{background:#eaa7c7;rotate:-3deg}.c10 .rc-go:nth-child(3)>span{background:#9ed6df;rotate:3deg}
-.cp.c11 .rcs .rc-go{letter-spacing:-.06em}.c11 .rc-go>span{border:0;background:linear-gradient(transparent 58%,#f3a06f 58% 92%,transparent 92%)}
-.c12 .rc-go>span{border-color:#eac119}
+.cp.c11 .rcs .rc-go{letter-spacing:-.06em}.c11 .rc-go>span{border:0;background:linear-gradient(transparent 58%,#c8581c 58% 92%,transparent 92%)}
+.c12 .rc-go>span{border-color:#fdf5e6}
 .cp.c6{--pp:#1d4a33}
 @media(max-width:350px){.cp.c2 .rcs .rc-go{font-size:16px}.cp.c3 .rcs .rc-go{font-size:18px}.cp:not(.c2,.c3) .rcs .rc-go{font-size:12px}.c4 .rc-go>span{padding:6px 7px}}
 @media(max-width:350px){.cp .rcs{gap:0}.cp.c2 .rcs .rc-go{font-size:14px}.cp.c10 .rcs .rc-go{font-size:11px;padding:0 2px}.c10 .rc-go>span{padding:7px 7px}.cp.c4 .rcs .rc-go{font-size:11px}}
 
 /* 四月：粉紅素紙、圓角星 */
-:is(.pg,.dayhero,.todo).c4{--pp:#eba6c6;--ci:#1f4f47;--mk:#eac119;--mi:#1f4f47}
+:is(.pg,.dayhero,.todo).c4{--pp:#f5bfc7;--ci:#5a3d47;--mk:radial-gradient(circle,#fffaf6 40%,rgb(255 250 246/.6) 56%,transparent 72%);--mi:#5a3d47}
 
 /* 回顧、電影、書：跟月曆頁同一套底圖和字，內容離邊 30 以上 */
 .pg.cp:is(.dg,.emp){padding:28px 30px var(--space-3) 36px}.pg.cp:is(.dg,.emp) header{padding:0 60px 0 0}
@@ -572,6 +572,22 @@ button.tick::before{content:none}
 .fan i[data-pp=m]{background-image:var(--tx)}
 .dg:is(.c2,.c3) .lgt{font-family:Inter,"Noto Sans TC",sans-serif;font-weight:600}
 .pg.dg:is(.n4,.n5) .lgt{font-size:11px;padding:9px 5px 4px;letter-spacing:-.02em}
+/* 十二月的字體是斜體襯線 */
+.cp.c12 h3,.dp.t12 header h3,.dg.c12 .lg0 p,.c12 .rc-go{font-style:italic}.cp.c12 h3{letter-spacing:-.02em}
+img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{transition:opacity .15s}.rate [aria-pressed=false] img.bst{opacity:.26;filter:grayscale(.5)}
+/* 每月回顧圖 */
+.pg.cp.dg2{padding:28px 24px 24px 30px}.dg2>*{position:relative}.dg2>.dc{position:absolute}.pg.dg2 header{padding:0 62px 0 6px}.pg.cp.dg2 h3{font-size:24px;line-height:28px}.pg.cp.dg2.c2 h3{font-size:24px;line-height:32px;white-space:nowrap}.pg.cp.dg2.c3 h3{font-size:28px}
+.orb{position:absolute!important;left:30px;right:24px;top:98px;bottom:28px}.orb>.bst{position:absolute;left:50%;top:50%;width:37%;translate:-50% -50%;rotate:-6deg;filter:drop-shadow(0 3px 4px rgb(40 10 0/.3))}
+.orb button{position:absolute;width:var(--w);padding:0;font:inherit;color:inherit;text-align:center;touch-action:manipulation}.orb button:active{opacity:.7}.orb button img,.orb .lgt{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;box-shadow:0 2px 4px rgb(40 10 0/.34)}.orb .lgt{font-size:var(--fz)!important;line-height:1.25!important;padding:7px 3px!important;text-align:left;font-family:Inter,"Noto Sans TC",sans-serif;font-weight:600}.orb b{display:block;font:600 10.5px/16px Inter,sans-serif;letter-spacing:0;white-space:nowrap}
+.orb p{position:absolute;left:0;right:0;top:calc(50% + 24%);margin:0;text-align:center;font-weight:600}.orb:has(button) p{top:auto;bottom:-20px;font-size:12px}
+.c10 .rc-go:nth-child(4)>span{background:#f2a477;rotate:2deg}.cp .rcs .rc-go{padding-inline:5px}
+.psheet .picker{border-radius:2px;background:var(--t-rough),#eadfca}
+.cp .rcs{gap:2px}.cp.c2 .rcs .rc-go{font-size:16px;padding-inline:4px}.cp.c4 .rcs .rc-go{padding-inline:2px}.c4 .rc-go>span{padding:8px 7px}.cp.c10 .rcs .rc-go{padding-inline:1px}.c10 .rc-go>span{padding:8px 8px}
+@media(max-width:350px){.cp .rcs{gap:0}.cp .rcs .rc-go{padding-inline:3px}.cp.c2 .rcs .rc-go{font-size:14px;padding-inline:3px}.cp.c4 .rcs .rc-go,.cp.c10 .rcs .rc-go{padding-inline:1px;font-size:11px}.c4 .rc-go>span,.c10 .rc-go>span{padding:7px 5px}.c7 .rc-go>span,.c8 .rc-go>span,.c9 .rc-go>span{padding-left:5px;padding-right:5px}.pg.cp.dg2 h3{font-size:20px}.pg.cp.dg2.c2 h3{font-size:20px}}
+/* 四月：鉛筆描過、有一圈光暈的花體 */
+.pg.c4 h3,.pg.t4 header h3{font-size:42px;line-height:44px;letter-spacing:0;text-shadow:0 0 8px rgb(90 61 71/.5)}.pg.t4 header h3{font-size:34px;line-height:36px;color:#5a3d47;text-shadow:0 0 6px rgb(90 61 71/.35)}.pg.cp.dg2.c4 h3{font-size:34px;line-height:36px;white-space:nowrap}
+.cp.c4 .rcs .rc-go{font-size:21px!important;letter-spacing:0;padding-inline:7px!important}.c4 .rc-go>span{padding:0!important}.dayhero.c4 h1{font-size:34px;line-height:36px}
+@media(max-width:350px){.cp.c4 .rcs .rc-go{font-size:18px!important;padding-inline:5px!important}.pg.cp.dg2.c4 h3{font-size:28px}}
 /* 手鍊 */
 .brace{position:relative;aspect-ratio:1;width:100%;margin:0 auto}
 .brace .chain{position:absolute;inset:16.5%;filter:drop-shadow(0 4px 4px rgb(40 30 20/.22))}
@@ -602,8 +618,7 @@ button.tick::before{content:none}
 .lt{display:inline-flex;align-items:flex-end;gap:calc(var(--lt,96px)*.07);height:var(--lt,96px);filter:drop-shadow(0 1px 1px rgb(20 14 8/.42)) drop-shadow(2px 5px 5px rgb(20 14 8/.3))}
 .lt img{display:block;height:100%;width:auto;-webkit-user-select:none;user-select:none;pointer-events:none}
 .dnum{grid-area:1/2/3/3;position:relative;display:grid;justify-items:end;align-items:center;min-width:168px}
-.dayhero .dnum canvas{position:absolute;inset:0;height:100%;grid-area:auto;opacity:0;pointer-events:none}
-.dnum.intro canvas{animation:gone .35s 3s both}.dnum.intro .lt img{animation:pop .6s cubic-bezier(.3,1.5,.5,1) calc(2.9s + var(--i)*.12s) both}
+.lt svg{display:block;height:100%;width:auto;overflow:visible}
 @keyframes gone{from{opacity:1}to{opacity:0}}@keyframes pop{from{opacity:0;scale:.6;rotate:-14deg}to{opacity:1;scale:1;rotate:0deg}}
 
 
@@ -631,7 +646,7 @@ button.tick::before{content:none}
 
 
 .ch.base{cursor:default;pointer-events:none}.brace.full .ch:not(.bead){width:18.5%;height:18.5%;margin:-9.25% 0 0 -9.25%}
-@media(prefers-reduced-motion:reduce){.dnum.intro canvas,.dnum.intro .lt img,.blk.go .txt>span{animation:none}}
+@media(prefers-reduced-motion:reduce){.blk.go .txt>span{animation:none}}
 .thing{-webkit-mask:radial-gradient(closest-side,#000 74%,transparent 98%);mask:radial-gradient(closest-side,#000 74%,transparent 98%)}
 
 /* ---- 首頁跟書是同一套東西 ---- */
@@ -670,7 +685,7 @@ button.tick::before{content:none}
 .goals button:active{opacity:.6}
 .bead{--cb:#f3ecdc;width:22px;height:22px;border-radius:50%;display:block}[data-on]>.bead{--cb:var(--k)}
 .goalcols{gap:var(--space-4)!important}
-.dayhero.c12{--pp:#275f48}
+
 /* 首頁最下面：運動打卡 */
 .sheet #gym{margin-top:auto}
 .rate{display:flex;justify-content:space-between;color:var(--ink-2)}.rate button{width:52px;height:52px;display:grid;place-items:center;padding:0}.rate .bst{width:46px;height:46px}.rate button:active .bst{scale:.86}
@@ -689,6 +704,30 @@ button.tick::before{content:none}
 @container(max-width:240px){.stp{height:156px}.stc{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:4px;padding:0 8px}.stc img{width:60px;height:60px}.stt{width:100%;text-align:center;gap:4px}.stt b{font-size:var(--body)}.stw i{font-size:10px;line-height:14px}.stc{padding:0 8px}.stw{grid-template-columns:repeat(7,minmax(0,16px))}.stw i{line-height:15px;font-size:9.5px}}
 .sheet #gym{margin-top:auto}
 @media(prefers-reduced-motion:reduce){.stp,.stc img{transition:none}}
+.dayhero.c12 h1{font-style:italic}.dayhero.c12 h1 small{font-style:normal}
+.stps{grid-template-columns:1fr 1fr}.stps .wide{grid-column:1/-1}.stt small{font-size:12px;line-height:16px}.stp[data-newlog] img{opacity:1!important;filter:drop-shadow(0 2px 2px rgb(0 0 0/.4))!important}.stp[data-newlog]:active img{rotate:-9deg}
+.stps li:not(.wide) .stp{height:96px}.stps li:not(.wide) .stc{grid-template-columns:44px minmax(0,1fr);justify-items:start;align-content:center;gap:10px;padding:0 10px}.stps li:not(.wide) .stc img{width:44px;height:44px}.stps li:not(.wide) .stt{text-align:left;gap:2px}.stps li:not(.wide) .stt b{font-size:16px}
+/* 彈出面板：一張奶油紙從下面推上來。取消是一行字，存檔是一顆紅漆釦 */
+.psheet{border-radius:12px 12px 0 0!important;background:linear-gradient(rgb(248 244 234/.62),rgb(248 244 234/.62)),var(--t-rough),#f8f4ea!important;box-shadow:0 -1px 0 #fffdf6,0 -12px 32px rgb(40 24 12/.28)!important}
+.psheet::before{background:#cfc4ae!important}
+.psheet .sh{grid-template-columns:72px minmax(0,1fr) 72px;position:static;background:none}.psheet .sh h2{font-size:var(--heading)}
+.sh-x{justify-self:start;min-height:44px;padding:0 var(--space-1) 0 0;background:none;border:0;font:inherit;color:var(--ink-2);text-align:left}.sh-x:active{opacity:.5}
+.sh .ok{justify-self:end;width:48px;height:48px;padding:0;border-radius:50%;background:radial-gradient(circle at 34% 24%,rgb(255 255 255/.5),transparent 36%),radial-gradient(circle at 60% 90%,rgb(0 0 0/.22),transparent 60%),var(--primary);box-shadow:0 1px 3px rgb(60 40 20/.36)}
+.psheet .field .input{border-radius:2px;background:linear-gradient(rgb(255 255 255/.3),transparent 12%,transparent 88%,rgb(90 60 20/.1)),repeating-linear-gradient(90deg,rgb(120 90 40/.05) 0 1px,transparent 1px 3px),#e4d6ba;clip-path:polygon(0 0,1% 12%,0 25%,1% 37%,0 50%,1% 62%,0 75%,1% 87%,0 100%,100% 100%,99% 87%,100% 75%,99% 62%,100% 50%,99% 37%,100% 25%,99% 12%,100% 0);padding-inline:var(--space-3)}.psheet .field .input::placeholder{color:#4f4838;opacity:1}
+.psheet .filebtn{width:100%}.psheet .btn.quiet{color:var(--ink-2)}
+/* 按鈕：剪下來的紙標籤，和切換列、今天明天的標籤同一種紙、同一個圓角 */
+.btn:not(.icon,.quiet,.glass,.nav *){border-radius:8px;background:var(--t-grain),var(--primary);box-shadow:0 1px 1px rgb(60 40 20/.2),0 2px 5px rgb(60 40 20/.16)}
+.btn.second:not(.icon,.quiet,.glass,.nav *){background:var(--t-rough),#eadfca;color:var(--ink)}
+#toast .btn{background:none!important;box-shadow:none!important}
+.rate{background:var(--t-grain),var(--rc,var(--pal-red));border-radius:8px;padding:var(--space-1)}.rate button{width:auto;flex:1;height:48px}.rate img.bst{width:40px;height:40px}
+.vnone{background:linear-gradient(rgb(248 244 234/.62),rgb(248 244 234/.62)),var(--t-rough),#f8f4ea!important;box-shadow:0 2px 6px rgb(60 40 20/.12)}.vnone .btn.second{background:var(--t-rough),#eadfca!important}.lgr{margin-top:5px}
+/* 海報相框：2:3，還沒放是一張壓痕紙，放了就是那張海報 */
+.logf{display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--space-2);align-items:stretch}.logf>div{display:grid;gap:var(--space-1);align-content:space-between;min-width:0}
+.slot{position:relative;display:grid;place-items:center;aspect-ratio:2/3;background:var(--t-rough),#eadfca;border-radius:2px;box-shadow:inset 0 1px 3px rgb(60 40 20/.3);cursor:pointer;overflow:hidden}.slot:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slot span{font-weight:600;font-size:14px;line-height:20px;text-align:center;padding:0 var(--space-1)}.slot img:not([hidden])+span{position:absolute;inset:auto 0 0;padding:6px 4px;font-size:12px;line-height:16px;background:#f8f4ea}
+.logf .rate{padding:4px}.logf .rate button{height:44px;padding:0}.logf .rate img.bst{width:34px;height:34px}
+:is(.c2,.c3,.c4) .stt b{font-size:26px!important;line-height:28px}.stps li:not(.wide) .stc{gap:8px}
+[data-theme=m04]{--g:#f5bfc7}.stps li:not(.wide) :is(.stt b){letter-spacing:0}:is(.c2,.c3,.c4) .stps li:not(.wide) .stt b{font-size:23px!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}
