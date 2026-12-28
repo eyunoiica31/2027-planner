@@ -2,7 +2,7 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],{esc,addDays,dow,pad}={pad:n=>String(n).padStart(2,"0"),...Y27};
 const main=$("#main"),dlg=$("#dlg");
 const localKey=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-let today=localKey(),page="",month=1,week="",sel="",dots=null,cover=null,lastG="bingo",seen=false,on=0,draft="",skip=false;
+let today=localKey(),page="",month=1,week="",sel="",dots=null,cover=null,lastG="bingo",seen=false,on=0,draft="",skip=false,sel1=-1;
 const clampW=k=>k<"2026-12-21"?"2026-12-21":k>"2027-12-27"?"2027-12-27":k,monday=k=>clampW(addDays(k,-dow(k)));
 const LIM={min:"2026-12-21",max:"2028-01-02"},clampD=k=>k<LIM.min?LIM.min:k>LIM.max?LIM.max:k;
 const nowM=()=>today<"2027-01-01"?1:today>"2027-12-31"?12:+today.slice(5,7);
@@ -16,7 +16,7 @@ const get=id=>store.tasks.get(id),byO=(a,b)=>(a.o||0)-(b.o||0),all=()=>[...store
 const list=(s,k)=>all().filter(t=>t.s===s&&t.k===k).sort(byO);
 const open0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k<=today).sort(byO),next0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k>today).sort(byO);
 const did=()=>[...all().filter(t=>t.d),...goals().filter(g=>g.d).map(g=>({goal:g.i,t:g.text,d:g.d,o:0}))].sort(byO);
-const goal=i=>{const g=GOALS[i],o=store.goals.get("g"+i)||{};return{i,big:o.b||g[0],small:o.b||o.l?o.l||"":g[1],text:o.t||g[2],cat:o.c||g[3],m:o.m||g[4],goal:o.g??(g[5]||0),n:o.n||0,d:o.d||""}};
+const goal=i=>{const g=GOALS[i],o=store.goals.get("g"+i)||{};return{i,big:o.b||g[0],small:o.b||o.l?o.l||"":g[1],text:o.t||g[2],cat:o.c||g[3],m:o.m||g[4],goal:o.g??(g[5]||0),n:o.n||0,d:o.d||"",at:o.at||0}};
 const ph=v=>/^data:image\/(?:jpeg|webp);base64,[\w+/=]+$/.test(v.p||"")?v.p:/^[\w-]+$/.test(v.a||"")?"/_blob/"+v.a:"";
 const goals=()=>GOALS.map((_,i)=>goal(i));
 const lit=()=>new Set(did().map(t=>t.d));
@@ -36,8 +36,8 @@ const rows=(x,e)=>x.length?`<ul class="tasks">${x.map(row).join("")}</ul>`:e?`<p
 const block=t=>`<li class="blk" data-c="${esc(t.c||"study")}"><button class="tick" data-tick="${esc(t.id)}" aria-pressed="false" aria-label="Done: ${esc(t.t)}"><i>${S("check",18)}</i></button><button class="txt" data-edit="${esc(t.id)}">${esc(t.t)}${t.k<today?`<small>From ${rel(t.k).replace(/^Y/,"y")}</small>`:""}</button></li>`;
 const adder=(id,l)=>`<form class="add big" data-add="${id}"><input class="input" aria-label="${l}" placeholder="${l}" maxlength="200" autocomplete="off" enterkeyhint="done"><button class="btn icon" aria-label="Add">${I.plus}</button></form>`;
 const goalRow=g=>`<li><button data-goal="${g.i}"><span class="${g.d?"done":""}">${esc(g.text||"Not written yet")}</span><small>${g.goal&&!g.d?`${g.n} / ${g.goal}`:MN[g.m-1].slice(0,3)}</small></button></li>`;
-const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-d","data-tick","data-edit","data-goal","data-ungoal","data-bingo"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
-const seg=(p,x="")=>`<div class="wrap${x?" segx":""}" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bingo"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${x}</div>`;
+const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-d","data-tick","data-edit","data-goal","data-ungoal","data-bingo","data-charm"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
+const seg=(p,x="")=>`<div class="wrap${x?" segx":""}" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bracelet"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${x}</div>`;
 /* 做完的一件事，最右邊放回去 */
 const back=t=>`<button class="bk-t" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungoal="${t.goal}"`} aria-label="Put back: ${esc(t.t)}">${S("undo",16)}</button>`;
 const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}"><span class="tick"><i>${I.check}</i></span><button class="txt" ${t.id?`data-edit="${esc(t.id)}"`:`data-goal="${t.goal}"`}>${esc(t.t)}</button>${back(t)}</li>`;
@@ -51,7 +51,7 @@ let vw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==vw){vw=innerWid
 /* 週、月、年都從書架進來，左邊一顆返回，右邊換前後。沒有切換列 */
 const bar=(v,q,n)=>`<div class="prow"><a class="btn second icon glass" href="#books" aria-label="Back to the shelf">${S("left",20)}</a>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:""}</div>`;
 
-/* 獨立網站還沒有目標時，Bingo 和 List 最上面先放匯入 */
+/* 獨立網站還沒有目標時，手鍊和 List 最上面先放匯入 */
 const gNone=()=>window.Y27_APP?`<section class="vnone" id="gnone" hidden><h2 class="t-title">No goals on this device</h2><p>Copy your goals text, then tap Paste goals.</p><button class="btn" data-paste>Paste goals</button><label class="btn second filebtn"><input class="vh" data-imp type="file" accept=".json,application/json">Import file</label><input class="input" id="gn-p" data-pastebox type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste here" aria-label="Paste goals" hidden></section>`:"";
 const noGoals=()=>{const e=$("#gnone"),x=!!e&&!store.goals.size;if(e)e.hidden=!x;return x};
 /* ---- 頁面：shell 只在換頁時畫，fill 在資料改變時更新 ---- */
@@ -86,9 +86,13 @@ const P={
   <div class="wrap wgoal"><section class="sec"><h2 class="t-title">Goals this week</h2><div class="stack">${adder("w|"+week,"Add a goal for this week")}<div id="weekl"></div><button class="btn quiet" id="mvw" data-move="w">Move unfinished to next week</button></div></section>
   <section class="sec"><h2 class="t-title">Done</h2><div id="wdone"></div></section></div>`},
   fill(){const h=did();part("wdone",Y27.weekDone(week,{today,items:k=>h.filter(t=>t.d===k),row:dRow}));const w=list("w",week);part("weekl",rows(w));$("#mvw").hidden=week>="2027-12-27"||!w.some(t=>!t.d)}},
- bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-4)">${gNone()}<section class="sec bg" id="bsec"><div><h1 class="t-title">2027 Bingo</h1><div class="stat" id="bstat" style="margin-top:var(--space-2)"></div></div><div class="card-b">${Y27.bingoHead()}<div class="bingo big" id="board"></div></div></section></div>`,
-  fill(){$("#bsec").hidden=noGoals();const g=goals(),w=LINES.filter(l=>l.every(i=>g[i].d)),win=new Set(w.flat());part("bstat",`<p><span class="count">${g.filter(x=>x.d).length}</span><br><span class="t-caption">of 25 done</span></p><p><span class="count">${w.length}</span><br><span class="t-caption">${w.length===1?"line":"lines"}</span></p>`);
-   part("board",g.map(x=>`<button class="sq${x.d?" done":""}${win.has(x.i)?" win":""}" data-bingo="${x.i}" aria-pressed="${!!x.d}" aria-label="${esc(x.text||"Not written yet")}">${Y27.bingoText(x.big,x.goal&&!x.d&&x.n?`${x.n} / ${x.goal}`:x.small)}</button>`).join(""))}},
+ /* 手鍊：達成一個目標就串一個墜子上去。sel 是正在看的那顆 */
+ bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-2)">${gNone()}<section id="bsec"><h1 class="vh">2027 charm bracelet</h1><div class="bwrap"><div id="brace"></div><div class="brace-c" id="bmid" aria-live="polite"></div></div><h2 class="t-heading" id="lhead"></h2><ul class="loose" id="loose"></ul></section></div>`,
+  fill(){$("#bsec").hidden=noGoals();const g=goals(),on=g.filter(x=>x.d).sort((a,b)=>(a.at||0)-(b.at||0)||a.d.localeCompare(b.d)||a.i-b.i),off=g.filter(x=>!x.d),s=g[sel1];if(s&&!s.d)sel1=-1;
+   part("brace",Y27.bracelet(on.map(x=>x.i),25,sel1));$$("#brace [data-charm]").forEach(b=>{const x=g[+b.dataset.charm];b.setAttribute("aria-label",(x.text||"Goal")+", done")});
+   part("bmid",sel1>=0?`<p>${esc(g[sel1].text)}</p><button class="btn second" data-ungoal="${sel1}">Take off</button>`:`<b>${on.length}</b><span>of 25 charms</span>`);
+   $("#lhead").textContent=off.length?"Still to earn":"All 25 earned";
+   part("loose",off.map(x=>`<li><button data-bingo="${x.i}" aria-label="${esc(x.text||"Not written yet")}, mark done"><i style="--r:${(x.i*47)%30-15}deg">${Y27.charm(x.i)}</i><span>${esc(x.text||"Not written yet")}${x.goal&&x.n?`<br>${x.n} / ${x.goal}`:""}</span></button></li>`).join(""))}},
  vision:{shell:()=>seg("vision",`<button class="btn second icon" data-arr id="arrb" aria-label="Arrange photos">${S("move")}</button>`)+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div>${window.Y27_APP?`<img class="vpic" id="vpic" src="vision.webp" width="1290" height="2757" alt="Vision board collage for 2027" hidden onerror="this.dataset.bad=1;this.hidden=true;document.getElementById('vnone').hidden=false">`:""}<section class="vnone" id="vnone" hidden><h2 class="t-title">No photos on this device</h2><p>Photos stay on the device where you add them. Import your photo file to bring the whole board here.</p>${window.Y27_APP?`<label class="btn filebtn"><input class="vh" data-imp type="file" accept=".json,application/json">Import photo file</label>`:""}<button class="btn second" data-ph="next">Choose photos</button></section></div>`,
   fill(){const L=board(),bg=!!L.own;$("#vis").style.cssText=`aspect-ratio:100/${L.H}${bg?";background:var(--pal-seashell)":""}`;part("vis",boardHTML(L));$("#arrb").hidden=$("#vis").hidden=!L.any;const v=$("#vpic"),pic1=!L.ok.every(Boolean)&&!!v&&!v.dataset.bad;if(v){v.hidden=!pic1;if(pic1)$("#arrb").hidden=$("#vis").hidden=true}$("#vnone").hidden=L.any||pic1}}
 };
@@ -125,9 +129,9 @@ const openNew=()=>{if(page!=="today"){skip=true;location.hash="today";route()}co
 const setDone=(id,v)=>{const t=get(id);if(t)put(id,{...t,d:v})};
 const tick=(id,b)=>{const t=get(id);if(!t)return;if(t.d){setDone(id,"");toast(t.s==="d"?t.k>today?"Back on tomorrow’s list":"Back on today’s list":"Not done yet",()=>put(id,t));return}
  const fin=()=>{setDone(id,today);toast("Done",()=>put(id,t))},li=b.closest(".blk");if(!li||li.classList.contains("go"))return li?0:fin();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return fin();li.classList.add("go");setTimeout(fin,280)};
-/* Bingo 格子：點一下完成，再點一下取消。改內容到 List */
-const stampGoal=i=>{const g=goal(i),o=store.goals.get("g"+i)||null;if(!g.text){toast("Write this goal in List first");return}saveGoal(i,{d:g.d?"":today});toast(g.d?"Not done yet":"Done",()=>store.save("goals","g"+i,o))};
-const unGoal=i=>{const o=store.goals.get("g"+i);saveGoal(i,{d:""});toast("Goal not done yet",()=>store.save("goals","g"+i,o))};
+/* 點一個墜子：完成，飛到手鍊上，撒紙片。改內容到 List */
+const stampGoal=(i,b)=>{const g=goal(i),o=store.goals.get("g"+i)||null;if(!g.text){toast("Write this goal in List first");return}const R=b.getBoundingClientRect();sel1=-1;saveGoal(i,{d:today,at:Date.now()});scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const n=$(`[data-charm="${i}"]`);if(n){n.classList.add("fresh");n.addEventListener("animationend",()=>n.classList.remove("fresh"),{once:true})}Y27.confetti(R.left+R.width/2,R.top+30);toast("Charm added",()=>o?store.save("goals","g"+i,o):saveGoal(i,{d:"",at:0}))};
+const unGoal=i=>{const o=store.goals.get("g"+i);sel1=-1;saveGoal(i,{d:""});toast("Goal not done yet",()=>store.save("goals","g"+i,o))};
 const editTask=id=>{const t=get(id);if(!t)return;let k=t.k,dd=null;const day=t.s==="d"&&!t.d;
  sheet(t.d?"Done":t.s==="d"?"To do":t.s==="w"?"Week goal":"Month goal",field("What to do",'<textarea class="input" id="f-t" rows="1" maxlength="200" required></textarea>')+(day?`<div class="seg" role="group" aria-label="Which day">${["Today","Tomorrow"].map((x,i)=>`<button type="button" data-k="${i}">${x}</button>`).join("")}</div>`:"")+(t.d?'<div id="p-d"></div>':""),(t.d?'<button type="button" class="btn second" id="f-un">Not done yet</button>':"")+'<button type="button" class="btn quiet" id="f-del">Delete</button>',()=>{const v=$("#f-t").value.trim(),cur=get(id);if(!v)return false;if(cur)put(id,{...cur,t:v,k,d:dd?dd.value:cur.d})});
  $("#f-t").value=t.t;if(t.d)dd=Y27.picker($("#p-d"),{type:"date",label:"Done on",value:t.d,min:LIM.min,max:today});
@@ -200,7 +204,7 @@ const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
- else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if(d.bingo)stampGoal(+d.bingo);else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
+ else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if(d.bingo)stampGoal(+d.bingo,b);else if(d.charm){/* 墜子會疊在一起：選中心離手指最近的那顆 */const c=e.clientX?$$("[data-charm]").map(x=>{const r=x.getBoundingClientRect();return[Math.hypot(r.x+r.width/2-e.clientX,r.y+r.height/2-e.clientY),+x.dataset.charm]}).sort((a,b)=>a[0]-b[0])[0][1]:+d.charm;sel1=sel1===c?-1:c;P.bingo.fill()}else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
  else if(d.d&&page==="month")openWeek(d.d);else if("paste"in d)pasteIn();else if(d.book)go("book-"+d.book);else if(d.photo)dayPhoto(d.photo);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */

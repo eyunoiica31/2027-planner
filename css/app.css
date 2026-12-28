@@ -90,3 +90,6 @@ dialog .row .warn{color:var(--pal-red)}
 .prow{justify-content:space-between}
 .gls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1);padding-top:var(--space-1)}.gls a{display:grid;gap:4px;padding:var(--space-2);border-radius:var(--radius);background:var(--pal-seashell);color:var(--ink);text-decoration:none}.gls b{font-weight:600}.gls small{font-size:var(--caption)}.gls a:active{opacity:.6}
 .dayhero h1 small{display:block;font-size:var(--body);font-weight:500;line-height:1.5;letter-spacing:0}
+
+/* 手鍊頁 */
+.bwrap{position:relative;margin:0 -8px}.bwrap+h2{margin:var(--space-3) 0 var(--space-2)}
