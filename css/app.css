@@ -79,5 +79,5 @@ dialog .row .warn{color:var(--pal-red)}
 .segx{display:flex;gap:var(--space-1);align-items:center}.segx .seg{flex:1}@media(min-width:900px){.segx .seg{flex:none}}
 
 /* 這台裝置還沒有照片 */
-#vis[hidden],.vnone[hidden]{display:none}.vnone{max-width:480px;margin:var(--space-2) auto 0;padding:var(--space-4) var(--space-3);border-radius:var(--radius);background:var(--pal-seashell);display:grid;gap:var(--space-2);text-align:center}.vnone p{color:var(--ink)}
+#vis[hidden],.vnone[hidden],.vpic[hidden]{display:none}.vpic{display:block;width:100%;max-width:480px;height:auto;margin-inline:auto;border-radius:var(--radius)}.vnone{max-width:480px;margin:var(--space-2) auto 0;padding:var(--space-4) var(--space-3);border-radius:var(--radius);background:var(--pal-seashell);display:grid;gap:var(--space-2);text-align:center}.vnone p{color:var(--ink)}
 .vnone .btn.second{background:var(--bg)}
