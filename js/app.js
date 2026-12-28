@@ -50,7 +50,8 @@ main.addEventListener("click",e=>{if(e.target.closest(".ptop")&&cover)cover.play
 let vw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==vw){vw=innerWidth;if(page==="month")P.month.fill()}});
 /* 圖的下面：週、月、年直接切換，停在同一段時間。一頁只有這一個切換 */
 const scope=p=>{const t=Y27.weekMonth(monday(today)),f=monday("2027-"+pad(month)+"-01"),w=p==="week"?week:p==="month"&&month!==t?(Y27.weekMonth(f)===month?f:addDays(f,7)):monday(clampD(today)),m=p==="week"?Y27.weekMonth(week):p==="month"?month:nowM();
- return(v,q,n)=>`<div class="prow"><nav class="seg scope" aria-label="Calendar view">${[["week","Week","week-"+w],["month","Month","month-"+m],["year","Year","year"]].map(x=>`<a href="#${x[2]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:""}</div>`};
+ return(v,q,n)=>`<div class="prow"><nav class="seg scope" aria-label="Calendar view">${[["week","Week","week-"+w],["month","Month","month-"+m],["books","Books","books"]].map(x=>`<a href="#${x[2]}"${x[0]===p||p==="year"&&x[0]==="books"?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:p==="books"?`<nav class="tg glass"><a class="btn quiet icon" href="#year" aria-label="Whole year">${S("cal",20)}</a></nav>`:""}</div>`};
+
 /* 獨立網站還沒有目標時，Bingo 和 List 最上面先放匯入 */
 const gNone=()=>window.Y27_APP?`<section class="vnone" id="gnone" hidden><h2 class="t-title">No goals on this device</h2><p>Copy your goals text, then tap Paste goals.</p><button class="btn" data-paste>Paste goals</button><label class="btn second filebtn"><input class="vh" data-imp type="file" accept=".json,application/json">Import file</label><input class="input" id="gn-p" data-pastebox type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste here" aria-label="Paste goals" hidden></section>`:"";
 const noGoals=()=>{const e=$("#gnone"),x=!!e&&!store.goals.size;if(e)e.hidden=!x;return x};
@@ -62,6 +63,8 @@ const P={
    $$("[data-on]").forEach(e=>e.setAttribute("aria-pressed",+e.dataset.on===on));f.placeholder=on?"Add for tomorrow":"Add for today";f.setAttribute("aria-label",f.placeholder);if(draft&&!f.value)f.value=draft;
    part("tcount",h.length?`${h.length} done`:"");
    part("blocks",l.length?`<ul class="blks">${l.map(block).join("")}</ul>`:`<p class="empty">${on?"Whatever comes to mind for tomorrow, write it here.":h.length?"All done for today.":"Nothing for today yet."}</p>`)}},
+ books:{shell:()=>`<div class="wrap">${scope("books")()}</div><div class="wrap shelves"><header><h1 class="t-display">Twelve books</h1><p id="pages"></p></header><div id="shelf"></div></div>`,
+  fill(){const L=lit(),n=[0];for(let m=1;m<13;m++)n[m]=Y27.bookDays(m).filter(k=>L.has(k)||dayPic(k)).length;const T=n.reduce((a,b)=>a+b);$("#pages").textContent=`${T} ${T===1?"page":"pages"} written`;part("shelf",Y27.shelf(n,nowM()));if(book){$$(".sp").forEach(e=>e.style.animation="none");$(`[data-book="${book.m}"] .sp`).style.visibility="hidden"}book?.refresh()}},
  year:{shell:()=>`<div class="wrap"><section class="hero"><h1 class="vh">2027</h1><canvas id="dots" role="img" aria-label="365 dots form 2027, one dot per day"></canvas><footer><p id="yinfo"></p></footer></section>${scope("year")()}</div>
   <div class="wrap" style="padding-top:var(--space-2)"><section class="sec full"><h2 class="vh">Calendar</h2><div id="ycal"></div></section></div>`,
   fill(){const L=lit(),set=new Set([...L].filter(k=>k.startsWith("2027")).map(k=>Math.round((Y27.toT(k)-Y27.toT("2027-01-01"))/864e5))),n=Math.round((Y27.toT(today)-Y27.toT("2027-01-01"))/864e5);
@@ -93,12 +96,18 @@ const P={
 /* ---- 換頁 ---- */
 const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
 requestAnimationFrame(()=>Y27.glass($("#nav .tabs")));
-const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p,...r]=location.hash.slice(1).split("-");const arg=r.join("-");if(p==="goals")p=lastG;if(p==="cal")p=lastC;if(!P[p])p="today";
+/* 書：網址 #book-3 打開三月，#book-2027-03-18 直接翻到那天，#books 放回書架 */
+let book=null;const dayPic=k=>ph(store.vision.get("d"+k)||{});
+const bookDay=k=>({items:did().filter(t=>t.d===k).map(t=>t.t),photo:dayPic(k),add:k<=today});
+const showBook=arg=>{const k=/^202[67]-\d\d-\d\d$/.test(arg)?arg:"",m=k?k<"2027"?1:+k.slice(5,7):+arg;if(!(m>=1&&m<=12))return;if(book)return;const from=()=>$(`[data-book="${m}"] .sp`);main.inert=$("#nav").inert=true;book=Y27.openBook({m,from,today,day:bookDay,goal:Y27.bookDays(m).includes(k)?k:"",onBack:()=>go("books")})};
+const shutBook=()=>{const b=book;if(!b)return;main.inert=$("#nav").inert=false;b.close().then(()=>{if(book===b)book=null;$(`[data-book="${b.m}"]`)?.focus({preventScroll:true})})};
+const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p,...r]=location.hash.slice(1).split("-");const arg=r.join("-");
+ if(p==="book"&&page==="books"){showBook(arg);return}if(p==="books"&&page==="books"&&book){shutBook();return}if(book){book.kill();book=null;main.inert=$("#nav").inert=false}const want=p==="book"?arg:"";if(want)p="books";if(p==="goals")p=lastG;if(p==="cal")p=lastC;if(!P[p])p="today";
  if(p==="month")month=/^([1-9]|1[0-2])$/.test(arg)?+arg:nowM();
  if(p==="week")week=monday(/^202[67]-\d\d-\d\d$/.test(arg)&&!isNaN(Y27.toT(arg))?arg:today);
- page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"month",year:"month",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="month")lastC=p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
+ page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"month",year:"month",books:"month",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="month")lastC=p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
  $$("#nav a[data-p]").forEach(a=>a.dataset.p===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&true)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel=""};
+ document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&true)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel="";if(want)setTimeout(()=>page==="books"&&showBook(want),700)};
 /* 從月曆點一天，進到那天（或那一週） */
 const openWeek=k=>{sel=k;go("week-"+monday(k))};
 let q=0;store.onChange=()=>{if(!page||q)return;q=requestAnimationFrame(()=>{q=0;P[page].fill()})};
@@ -184,12 +193,16 @@ const editPhoto=i=>{const next=i<0;if(next)i=Math.max(0,BOARD.r.findIndex((_,k)=
    for(const f of fs.slice(0,to.length)){s.textContent=`Adding ${n+bad+1} of ${Math.min(fs.length,to.length)}`;try{const o=await shrink(f),d=window.Y27_APP?{p:await new Promise((r,x)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=x;q.readAsDataURL(o)})}:{a:(await a.upload(o)).id};store.save("vision","v"+to[n],{...d,r:o.ratio});n++}catch{bad++}}
    if(bad){s.textContent=window.Y27_APP?`Couldn’t read ${bad} photo${bad>1?"s":""}. Try a JPG or PNG.`:`${bad} photo${bad>1?"s":""} didn’t upload. Use a JPG or PNG, open this page on claude.ai, and try again.`;b.disabled=false;$("#f-f")&&($("#f-f").value="")}else if(s.isConnected)dlg.close()})();return false});
  $("#f-f").onchange=e=>{const n=e.target.files.length;$("#f-s").textContent=n?`${n} photo${n>1?"s":""} chosen. Tap the check to add.`:""};if(has)$("#f-del").onclick=()=>{store.save("vision",id,{off:1});dlg.close();toast("Photo removed",()=>store.save("vision",id,v))}};
+/* 書頁上的照片：每天一張，和 Vision 存在同一個地方，編號是 d＋日期 */
+const dayPhoto=k=>{const id="d"+k,v=store.vision.get(id),f=document.createElement("input");
+ const pick=()=>{f.type="file";f.accept="image/*";f.onchange=async()=>{const x=f.files[0];if(!x)return;toast("Adding photo");try{const o=await shrink(x),d=window.Y27_APP?{p:await new Promise((r,j)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=j;q.readAsDataURL(o)})}:{a:(await(await claude.use("assets")).upload(o)).id};store.save("vision",id,{...d,r:o.ratio});toast("Photo added",()=>store.save("vision",id,v||null))}catch{toast("Couldn’t add that photo. Try a JPG or PNG.")}};f.click()};
+ if(!v)return pick();sheet("Photo for "+md(k),"",'<button type="button" class="btn second" id="f-ch">Choose another</button><button type="button" class="btn quiet" id="f-del">Remove photo</button>',()=>{});$("#f-ch").onclick=()=>{dlg.close();pick()};$("#f-del").onclick=()=>{dlg.close();store.save("vision",id,null);toast("Photo removed",()=>store.save("vision",id,v))}};
 const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o=c.filter(t=>!t.d);o.forEach(t=>put(t.id,{...t,k:t.s==="m"?"2027-"+pad(month+1):addDays(t.k,7)}));toast(`${goalsN(o.length)} moved to next ${s==="m"?"month":"week"}`,()=>o.forEach(t=>put(t.id,t)))};
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
  else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if(d.bingo)stampGoal(+d.bingo);else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
- else if(d.d&&page==="month")openWeek(d.d);else if("paste"in d)pasteIn();else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
+ else if(d.d&&page==="month")openWeek(d.d);else if("paste"in d)pasteIn();else if(d.book)go("book-"+d.book);else if(d.photo)dayPhoto(d.photo);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */
 main.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||e.keyCode===229)&&e.target.closest("[data-add]")){const f=e.target.form,no=x=>{x.preventDefault();x.stopImmediatePropagation()};f.addEventListener("submit",no,{once:true});setTimeout(()=>f.removeEventListener("submit",no))}});

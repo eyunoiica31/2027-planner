@@ -79,7 +79,8 @@ dialog .row .warn{color:var(--pal-red)}
 @media(min-width:520px){
  html,html:has(body.poster){background:var(--pal-seashell);--side:calc(50% - 215px)}
  body,body.poster{position:relative;width:430px;min-height:100dvh;box-sizing:border-box;margin-inline:auto}
- #nav,.arr{left:var(--side);right:var(--side)}
+ #nav,.arr,.rdr{left:var(--side);right:var(--side)}
  #toast{left:calc(var(--side) + var(--space-2));right:calc(var(--side) + var(--space-2))}
  dialog{width:430px;max-width:430px;margin-inline:auto}
 }
+.shelves{padding-top:var(--space-3)}#toast{z-index:40}

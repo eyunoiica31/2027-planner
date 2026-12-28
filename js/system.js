@@ -166,6 +166,112 @@ function monthPoster(cv,opt){const art=document.createElement("canvas");art.clas
  const size=()=>{const s=S();art.style.width=s.w+"px";art.style.height=s.h+"px";return s};
  const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const x=setup(cv,w,h);back(x,w,h);grainOn(x,w,h)};
  cv.setAttribute("aria-hidden","true");size();const p=player(art,size,x=>back(x,cv.clientWidth,cv.clientHeight));watch(cv,()=>{draw();p.prep()});grainOf(draw);return{update(o){Object.assign(opt,o);size();draw();p.prep()},play:p.play}}
+/* ---- 書架和書：一個月一本，一天一頁。全部用 CSS 3D，字和照片保持清楚 ---- */
+/* 書背 [寬, 高, 歪幾度]，單位和 SVG 一樣，架子高 230。寬窄高矮要差很多，像真的收藏 */
+const SPINE=[[40,212,0],[24,176,-5],[48,228,0],[30,192,0],[50,158,0],[34,208,3],[28,186,-3],[46,224,0],[36,166,0],[48,202,0],[24,190,4],[40,216,0]];
+/* 一月這本從 2026 年 12 月 28 日開始，和第 53 週同一天 */
+const bookDays=m=>{const y=k=>"2027-"+(k<10?"0":"")+k,n=new Date(2027,m,0).getDate(),a=m===1?[28,29,30,31].map(d=>"2026-12-"+d):[];for(let d=1;d<=n;d++)a.push(y(m)+"-"+(d<10?"0":"")+d);return a};
+/* 書背是平面的：一塊顏色加排版，每本字的大小、方向、鬆緊都不同 */
+const spineIn=m=>{const[w,h]=SPINE[m-1],k="#1d1d1b",R=(x,y,a,b,c,r=0)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${r}" fill="${c}"/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,
+ /* 直排：y 是字頭的位置，o.len 把字拉到剛好那麼長，o.up 由下往上讀 */
+ V=(t,y,z,c,o={})=>`<text transform="translate(${o.x??w/2} ${y}) rotate(${o.up?-90:90})" dy="${z*.36}" font-size="${z}" font-weight="${o.wt||600}" letter-spacing="${(o.ls??-.02)*z}" text-anchor="${o.a||"start"}" fill="${c}"${o.len?` textLength="${o.len}" lengthAdjust="spacingAndGlyphs"`:""}>${t}</text>`,
+ H=(t,y,z,c,wt=600)=>`<text x="${w/2}" y="${y}" font-size="${z}" font-weight="${wt}" text-anchor="middle" fill="${c}">${t}</text>`,G=(id,st)=>`<defs><linearGradient id="${id}" x2="0" y2="1">${st.map(([p,c])=>`<stop offset="${p}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(""),
+ star=(cx,cy,n,a,b)=>rep(n*2,i=>{const t=Math.PI*i/n-Math.PI/2,r=i%2?b:a;return(i?"L":"M")+(cx+r*Math.cos(t)).toFixed(1)+" "+(cy+r*Math.sin(t)).toFixed(1)})+"Z";
+ const A=[
+ ()=>G("sp1",[[0,"#ed773c"],[.6,"#eaa7c7"],[1,"#808bc5"]])+R(0,0,w,h,"#808bc5")+V("January",14,25,k)+C(20,176,14,"url(#sp1)"),
+ ()=>R(0,0,w,h,"#eaa7c7")+V("February",12,14,"#7a2433",{wt:500,ls:0})+H("2",166,11,"#7a2433"),
+ ()=>R(0,0,w,h,"#245e55")+[["M","#eaa7c7",k,34],["A","#c63f3e","#fff",44],["R","#eac119",k,58],["C","#808bc5","#fff",34],["H","#9ed6df",k,40]].reduce(([o,y],[t,c,f,b])=>[o+R(4,y,40,b,c,9)+`<text transform="translate(24 ${y+b-6}) scale(1.05 ${(b-12)/21.8})" font-size="30" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`,y+b+2.5],["",4])[0],
+ ()=>G("sp4",[[0,"#a9bfe8"],[.28,"#c9a3dc"],[.5,"#f7b3cd"],[.7,"#ef5f41"],[.88,"#f7b3cd"],[1,"#a9bfe8"]])+R(0,0,w,h,"url(#sp4)")+V("April",180,21,"#2f459f",{up:1,wt:700})+H("4",20,11,"#2f459f"),
+ ()=>R(0,0,w,h,"#d3bdf2")+V("MAY",10,50,k,{wt:900,len:138,ls:0}),
+ ()=>R(0,0,w,h,k)+["#c63f3e","#eac119","#9ed6df","#ed773c","#808bc5"].map((c,i)=>R(5+i*5.2,78+i*9,3.2,h,c)).join("")+V("June",12,20,"#fff",{wt:700}),
+ ()=>R(0,0,w,h,"#b3ba66")+V("July",12,19,"#7a3306",{wt:800})+R(5,148,18,26,"#fbf8f1")+C(14,161,6.5,"#f0913a")+C(14,161,4.6,"#fbf8f1")+C(14,161,3.4,"#f0913a"),
+ ()=>R(0,0,w,h,"#9ed6df")+rep(6,i=>`<text transform="translate(23 ${26+i*34.5}) rotate(90)" dy="12.5" font-size="35" font-weight="800" text-anchor="middle" fill="#245e55">${"AUGUST"[i]}</text>`),
+ ()=>R(0,0,w,h,"#eae4da")+V("September",10,14,k,{wt:600})+["#eaa7c7","#c63f3e","#eaa7c7"].map((c,i)=>i===1?R(6,94+i*24,24,24,c):C(18,106+i*24,12,c)).join(""),
+ ()=>R(0,0,w,h,"#4b271e")+V("OCTOBER",192,46,"#f4510b",{up:1,wt:900,len:182,ls:0}),
+ ()=>R(0,0,w,h,k)+V("November",178,14,"#eaa7c7",{up:1,wt:500,ls:0})+`<path d="${star(12,17,14,8,6.2)}" fill="#eaa7c7"/>`,
+ ()=>R(0,0,w,h,"#d32828")+V("December",14,23,"#fff",{wt:600})+`<path d="${star(20,186,8,14,4)}" fill="#dfe2e5"/>`];
+ return`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${A[m-1]()}</svg>`};
+/* n[m] 是那本寫了幾天，now 是這個月：封面朝外 */
+const shelf=(n,now)=>[1,7].map((a,r)=>`<div class="row" role="group" aria-label="${r?"July to December":"January to June"}">${[0,1,2,3,4,5].map(i=>{const m=a+i,[w,h,t]=SPINE[m-1],f=m===now;return`<button class="spn${f?" face":""}" data-book="${m}" aria-label="${MN[m-1]}${f?", this month":""}, ${n[m]} ${n[m]===1?"page":"pages"} written" style="--c:${Math.max(44,w+4)};--i:${i+r*3}"><span class="sp"${f?"":` style="height:${h/2.3}%;aspect-ratio:${w}/${h};--tl:${t}deg"`}>${f?bookCover(m):spineIn(m)}</span></button>`}).join("")}</div>`).join("");
+/* 書封 290 x 420：書名小、圖形一個、留白多。冊數和年份各有固定的位置 */
+const bookCover=m=>{const T=(x,y,s,z=24,c="#1d1d1b",a="start",w=600)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${c}" text-anchor="${a}" letter-spacing="${z>14?-.03*z:0}">${s}</text>`,n=MN[m-1],R=(x,y,w,h,c,r=0,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${o}/>`,C=(x,y,r,c,o="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${o}/>`,rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join(""),star=(cx,cy,k,a,b)=>rep(k*2,i=>{const t=Math.PI*i/k-Math.PI/2,r=i%2?b:a;return(i?"L":"M")+(cx+r*Math.cos(t)).toFixed(1)+" "+(cy+r*Math.sin(t)).toFixed(1)})+"Z",lg=(id,st,o='x2="0" y2="1"')=>`<linearGradient id="${id}" ${o}>${st.map(([p,c,a=1])=>`<stop offset="${p}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`,k="#1d1d1b",v="Volume "+m;
+ const A=[
+ ()=>`<defs>${lg("bc1",[[0,"#ed773c"],[.55,"#eaa7c7"],[1,"#808bc5"]])}</defs>${R(0,0,290,420,"#808bc5")}${C(145,236,82,"url(#bc1)")}${T(24,46,n)}${T(24,64,"2027",12)}${T(24,396,v,12)}${T(266,396,"One page a day",12,k,"end",400)}`,
+ ()=>R(0,0,290,420,"#eaa7c7")+R(66,92,118,150,"#c63f3e",0,'opacity=".32"')+R(86,108,118,150,"#c63f3e",0,'opacity=".5"')+R(106,124,118,150,"#7a2433",0,'opacity=".85"')+T(24,350,n)+T(24,368,"2027",12)+T(24,396,v,12,k,"start",400),
+ ()=>R(0,0,290,420,"#fbf8f1")+R(24,24,72,96,"#eaa7c7",22)+R(102,24,164,96,"#c63f3e",22)+R(24,126,118,130,"#eac119",22)+R(148,126,56,130,"#808bc5",22)+R(210,126,56,130,"#245e55",22)+T(24,350,n)+T(24,368,"2027",12)+T(266,396,v,12,k,"end",400),
+ ()=>`<defs>${lg("bc4",[[0,"#a9bfe8"],[.3,"#c9a3dc"],[.5,"#f7b3cd"],[.68,"#ef5f41"],[.86,"#f7b3cd"],[1,"#a9bfe8"]])}</defs>${R(0,0,290,420,"#fbf8f1")}${R(65,64,160,214,"url(#bc4)")}${T(145,330,n,24,"#2f459f","middle")}${T(145,350,"2027",12,"#2f459f","middle")}${T(145,396,v,12,"#2f459f","middle",400)}`,
+ ()=>R(0,0,290,420,"#d3bdf2")+[["#ff5a0a",96,-3],["#cf1169",74,2],["#7ec99a",112,-2],["#fff",84,3],["#a9b04a",122,-1.5]].map(([c,w,a],i)=>`<g transform="rotate(${a} 145 ${168+i*34})">${R(145-w/2,152+i*34,w,32,c,16)}</g>`).join("")+T(145,58,n,24,k,"middle")+T(145,76,"2027",12,k,"middle")+T(145,396,v,12,k,"middle",400),
+ ()=>R(0,0,290,420,k)+["#c63f3e","#eac119","#9ed6df","#ed773c","#808bc5"].map((c,i)=>{const x=104-i*16,y=250+i*16;return`<path d="M${x} 0V${y-26}Q${x} ${y} ${x+26} ${y}H290" fill="none" stroke="${c}" stroke-width="8"/>`+C(190+i*14,y,2.4,k)+C(246,y,2.4,k)}).join("")+T(266,46,n,24,"#fff","end")+T(266,64,"2027",12,"#fff","end")+T(24,396,v,12,"#fff","start",400),
+ ()=>R(0,0,290,420,"#b3ba66")+R(65,78,160,190,"#fbf8f1")+rep(16,i=>C(65+i*160/15,78,4,"#b3ba66")+C(65+i*160/15,268,4,"#b3ba66"))+rep(18,i=>C(65,78+i*190/17,4,"#b3ba66")+C(225,78+i*190/17,4,"#b3ba66"))+C(145,173,56,"#f0913a")+C(145,173,49,"#fbf8f1")+rep(8,i=>`<path d="M145 173m0 -7L128 -0" fill="none"/><path transform="rotate(${i*45} 145 173)" d="M145 167L130.5 134A42 42 0 0 1 159.5 134Z" fill="#f0913a"/>`)+T(24,350,n,24)+T(24,368,"2027",12)+T(266,396,v,12,k,"end",400),
+ ()=>R(0,0,290,420,"#245e55")+[5,7,4,8,6,3,5,9,7,4].map((h,i)=>R(i*29,420-h*18,29.5,h*18,"#9ed6df")).join("")+R(87,276-18,29,18,"#ed773c")+R(203,258-36,29,18,"#ed773c")+T(24,46,n,24,"#fff")+T(24,64,"2027",12,"#fff")+T(266,46,v,12,"#fff","end",400),
+ ()=>R(0,0,290,420,"#eae4da")+rep(20,i=>{const x=24+(i%4)*60.5,y=112+Math.floor(i/4)*60.5,c={2:"#c63f3e",7:"#808bc5",9:"#eac119",16:"#808bc5",14:"#c63f3e"}[i]||"#eaa7c7";return i%3?C(x+30.2,y+30.2,30.2,c):R(x,y,60.5,60.5,c)})+T(24,46,n)+T(24,64,"2027",12)+T(266,46,v,12,k,"end",400),
+ ()=>`<defs><radialGradient id="bc10"><stop offset="0" stop-color="#ff7a3a"/><stop offset=".5" stop-color="#f4510b" stop-opacity=".9"/><stop offset="1" stop-color="#f4510b" stop-opacity="0"/></radialGradient></defs>${R(0,0,290,420,"#4b271e")}<ellipse cx="145" cy="216" rx="128" ry="150" fill="url(#bc10)"/>${T(145,220,n,24,"#fff","middle")}${T(145,46,"2027",12,"#fff","middle")}${T(145,396,v,12,"#fff","middle",400)}`,
+ ()=>R(0,0,290,420,k)+`<path d="${star(145,196,32,96,84)}" fill="#eaa7c7"/>`+T(145,200,n,24,k,"middle")+T(145,220,"2027",12,k,"middle")+T(145,396,v,12,"#fff","middle",400),
+ ()=>`<defs>${lg("bc12",[[0,"#f4f5f6"],[.4,"#9aa1a8"],[.55,"#fff"],[1,"#aab0b7"]],'x2="1" y2="1"')}</defs>${R(0,0,290,420,"#d32828")}<path d="${star(145,178,8,78,24)}" fill="url(#bc12)"/>${T(145,340,n,24,"#fff","middle")}${T(145,358,"2027",12,"#fff","middle")}${T(145,396,v,12,"#fff","middle",400)}`];
+ return`<svg viewBox="0 0 290 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${A[m-1]()}</svg>`};
+/* 一行大約放得下幾個字，算出這頁寫得下幾件事 */
+const lines=(s,n)=>Math.max(1,Math.ceil([...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e7f?1:.56),0)/n));
+/* 打開一本書。o：m、from 書背、today、day(k)→{items,photo,add}、goal 開場就翻到哪天、onPage(k)、onClose() */
+function openBook(o){
+ const m=o.m,K=bookDays(m),N=K.length,el=document.createElement("div");el.className="rdr";el.dataset.theme="m"+(m<10?"0":"")+m;
+ el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",MN[m-1]+" book");
+ el.innerHTML=`<header><button class="btn second icon glass" data-rd="close" aria-label="Back to the shelf">${icon("left",20)}</button><h2 class="t-heading"></h2><button class="btn second icon glass" data-rd="cal" aria-label="Calendar page">${icon("cal",20)}</button></header>
+ <div class="stg"><div class="vol"><div class="bbk"></div><div class="bsp"><div class="bsi">${spineIn(m)}</div></div><div class="bed r"></div><div class="bed t"></div><div class="bed b"></div><div class="pgs"><div class="stk"></div><div class="cur"></div></div><div class="cov"><div class="cf">${bookCover(m)}<i></i></div><div class="ci"></div></div></div></div>
+ <footer><button class="btn second icon glass" data-rd="prev" aria-label="Previous page">${icon("left",20)}</button><p aria-live="polite"></p><button class="btn second icon glass" data-rd="next" aria-label="Next page">${icon("right",20)}</button></footer>`;
+ const q=s=>el.querySelector(s),stg=q(".stg"),bk=q(".vol"),pgs=q(".pgs"),cur=q(".cur"),cov=q(".cov"),stk=q(".stk");
+ let W=0,H=0,T=16+SPINE[m-1][0]*.3,K0=1,at=0,open=false,busy=true,dead=false,pose=null,cva=0;
+ const size=()=>{const w=stg.clientWidth,h=stg.clientHeight;H=Math.min(h-16,(w-44)*1.45,640);W=Math.round(H/1.45);H=Math.round(H);for(const[k,v]of Object.entries({W,H,T}))bk.style.setProperty("--"+k,v+"px")};
+ /* 頁面內容 */
+ const PW=()=>W-10,PH=()=>H-14;
+ const calPg=()=>{const lead=m===1?0:(new Date(2027,m-1,1).getDay()+6)%7;let n=0;const c=K.map(k=>{const w=o.day(k).items.length||o.day(k).photo;if(w)n++;return`<button data-pg="${k}" class="${w?"w":""}${k===o.today?" now":""}${k<"2027"?" pre":""}" aria-label="${md(k)}${w?", written":""}"><span>${+k.slice(8)}</span></button>`}).join("");
+  return`<article class="pg cp"><header><h3>${MN[m-1]}</h3><sup>*2027</sup></header><p>pages (${n})</p><div class="wdy">${[..."mtwtfss"].map(x=>`<span>${x}</span>`).join("")}</div><div class="gr">${'<span></span>'.repeat(lead)}${c}</div></article>`};
+ /* 打字機排版：一行 26，寫不下就縮成 22，再不夠才收成 and 2 more */
+ const dayPg=(k,i)=>{const d=o.day(k),p=d.photo,N=d.items.length,av=PH()-126-(p||d.add?PW()*.465+30:24),cap=z=>Math.floor((PW()-52)/z),sum=z=>d.items.reduce((s,t)=>s+lines(t,cap(z)),0),sm=sum(17)*26>av,per=cap(sm?14:17),room=Math.max(1,Math.floor(av/(sm?22:26)));let u=0,sh=[];for(const t of d.items){const l=lines(t,per);if(u+l>room)break;u+=l;sh.push(t)}if(sh.length<N&&u>=room)sh.pop();const more=N-sh.length,side=i%2?"":" alt";
+  return`<article class="pg dp"><header><h3>${MN[+k.slice(5,7)-1]} ${+k.slice(8)}</h3><sup>*${k.slice(0,4)}</sup></header><p>${DN[dow(k)].toLowerCase()}</p>${N?`<h4>done (${N})</h4><ul${sm?' class="sm"':""}>${sh.map(t=>`<li>${esc(t)}</li>`).join("")}${more?`<li>and ${more} more</li>`:""}</ul>`:`<h4>${k<o.today?"nothing written":k===o.today?"tick something off and it lands here":""}</h4>`}${p?`<button class="pol${side}" data-photo="${k}" aria-label="Change photo"><img src="${esc(p)}" alt="" draggable="false"></button>`:d.add?`<button class="pol nil${side}" data-photo="${k}">add a photo</button>`:""}<small>${i}</small></article>`};
+ const html=i=>i?dayPg(K[i-1],i):calPg();
+ const lab=()=>{const k=K[at-1];q("header h2").textContent=MN[m-1];q("footer p").textContent=!open?"Tap the cover to open":k?DN[dow(k)].slice(0,3)+", "+md(k):"Pick a day";q("[data-rd=prev]").disabled=!open;q("[data-rd=next]").disabled=open&&at>=N;q("[data-rd=cal]").disabled=open&&!at;stk.style.width=2+7*(1-at/N)+"px"};
+ const put=i=>{at=i;cur.innerHTML=html(i);lab();o.onPage&&o.onPage(i?K[i-1]:"")};
+ /* 一張紙切成 n 條，逐條轉一點，看起來就會彎 */
+ const leaf=(i,n)=>{const r=document.createElement("div"),w=PW()/n,h=html(i);r.className="lf";r.setAttribute("aria-hidden","true");r.inert=true;let par=r;const st=[];for(let j=0;j<n;j++){const s=document.createElement("div");s.className="st";s.style.cssText=`left:${j?w:0}px;width:${w}px`;s.innerHTML=`<div class="fc" style="width:${w+1.1}px"><div style="left:${-j*w}px;width:${PW()}px">${h}</div><i></i></div><div class="bc" style="width:${w+.7}px"><i></i></div>`;par.append(s);par=s;st.push([s,s.querySelector(".fc>i"),s.querySelector(".bc>i")])}pgs.append(r);return{r,st,n}};
+ const es=v=>v<=0?0:v>=1?1:(1-Math.cos(Math.PI*v))/2;
+ /* p：0 在右邊、1 翻到左邊。d：往前翻 1、往回翻 -1，先動的永遠是紙的外側 */
+ const bend=(l,p,d,zr=1,zl=2)=>{const L=l.n>4?.5:.3;let pr=0;l.st.forEach(([s,f,b],j)=>{const t=l.n>1?j/(l.n-1):1,a=180*es(p*(1+L)-L*(d>0?1-t:t));s.style.transform=`rotateY(${pr-a}deg)`;pr=a;const c=Math.cos(a*Math.PI/180);f.style.opacity=((1-c)*.34).toFixed(3);b.style.opacity=((1+c)*.24).toFixed(3)});l.r.style.transform=`translateZ(${zr+(zl-zr)*es(p)}px)`;cur.style.setProperty("--sh",(Math.sin(Math.PI*Math.min(1,Math.max(0,p)))*.34).toFixed(3))};
+ /* 動畫：f(0 到 1) 每一格呼叫 */
+ const run=(ms,f)=>new Promise(r=>{if(calm.matches||!ms){f(1);return r()}let t0=0;const s=t=>{if(dead)return r();t0=t0||t;const v=Math.min(1,(t-t0)/ms);f(v);v<1?requestAnimationFrame(s):r()};requestAnimationFrame(s)});
+ const io=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2,out=v=>1-Math.pow(1-v,3);
+ const set=p=>{pose=p;bk.style.transform=`translate3d(${p.x}px,${p.y}px,${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale3d(${p.s},${p.s},${p.s*p.k})`};
+ const mix=(a,b,v,vr=v)=>{const c={};for(const k in a)c[k]=a[k]+(b[k]-a[k])*(k[0]==="r"||k==="k"?vr:v);return c};
+ const SHUT=()=>({x:0,y:0,z:-T/2-30,rx:0,ry:14,rz:0,s:.9,k:1}),OPEN=()=>({x:4,y:0,z:-T/2,rx:0,ry:0,rz:0,s:1,k:1});
+ const spine=()=>{const a=stg.getBoundingClientRect(),f=o.from(),r=f.getBoundingClientRect(),h=f.offsetHeight,w=f.offsetWidth,s=h/H;if(f.parentNode.classList.contains("face"))return{x:r.left+r.width/2-a.left-a.width/2,y:r.top+r.height/2-a.top-a.height/2,z:-T/2*s,rx:0,ry:0,rz:0,s,k:1};return{x:r.left+r.width/2-a.left-a.width/2,y:r.top+r.height/2-a.top-a.height/2,z:-W/2*s,rx:0,ry:90,rz:SPINE[m-1][2],s,k:w/(T*s)}};
+  /* 書背照架上的大小做，再放大壓進書的厚度，抽出來那一刻才會一模一樣 */
+ const fitSpine=()=>{const[w,h]=SPINE[m-1],s=q(".bsi"),Z=H/h;K0=w*Z/T;s.style.cssText=`width:${w}px;height:${h}px;zoom:${Z};transform:scaleX(${1/K0})`};
+ const cover=a=>{cva=a;cov.style.transform=`translateZ(${T/2}px) rotateY(${-a}deg)`;q(".cf>i").style.opacity=(a/180*.5).toFixed(3);cur.style.setProperty("--sh",(a>2&&a<178?.4*(1-a/180):0).toFixed(3))};
+ const unfold=async()=>{if(open||busy)return;busy=true;const a=pose,b=OPEN(),c0=cva;el.classList.add("rd");await run(1000,v=>{set(mix(a,b,io(v)));cover(c0+(180-c0)*io(Math.max(0,(v-.12)/.88)))});open=true;busy=false;lab()};
+ const fold=async(ms=700)=>{const a=pose,b=SHUT();open=false;await run(ms,v=>{set(mix(a,b,io(v)));cover(180*(1-io(Math.min(1,v/.9))))});el.classList.remove("rd");lab()};
+ const turn=async(d,l,p0=0)=>{busy=true;const i=at+d;if(!l){l=leaf(d>0?at:i,9);bend(l,d>0?0:1,d);if(d>0)put(i)}const c=1-p0;await run(260+520*c,v=>{const u=p0+c*(p0?out(v):io(v)*.35+out(v)*.65);bend(l,d>0?u:1-u,d)});if(d<0)put(i);l.r.remove();cur.style.setProperty("--sh",0);busy=false};
+ /* 一次翻很多頁：最多 8 張紙接連翻過去 */
+ const riffle=async b=>{busy=true;const a=at,d=b>a?1:-1,D=Math.abs(b-a),n=Math.min(8,D),L=[];for(let j=0;j<n;j++){const l=leaf(d>0?a+Math.round(j*D/n):a-Math.round((j+1)*D/n),3);L.push(l);bend(l,d>0?0:1,d,d>0?n-j:j+1,d>0?j+2:n-j+1)}if(d>0)put(b);
+  const du=520,gap=70,all=du+gap*(n-1);await run(all,v=>L.forEach((l,j)=>{const u=out(Math.min(1,Math.max(0,(v*all-j*gap)/du)))*.6+io(Math.min(1,Math.max(0,(v*all-j*gap)/du)))*.4;bend(l,d>0?u:1-u,d,d>0?n-j:j+1,d>0?j+2:n-j+1)}));if(d<0)put(b);L.forEach(l=>l.r.remove());cur.style.setProperty("--sh",0);busy=false};
+ const goTo=async i=>{if(busy||i<0||i>N||i===at)return;return Math.abs(i-at)===1?turn(i-at):riffle(i)};
+ const next=()=>{if(busy)return;open?goTo(at+1):unfold()},prev=()=>{if(busy||!open)return;if(at)return goTo(at-1);busy=true;fold().then(()=>busy=false)};
+ /* 手指：闔著時拖著轉，打開後拖著翻 */
+ let g=null;
+ stg.addEventListener("pointerdown",e=>{if(busy||!e.isPrimary||e.button)return;g={x:e.clientX,y:e.clientY,t:e.timeStamp,lx:e.clientX,v:0,on:false,ry:pose.ry,rx:pose.rx,id:e.pointerId}});
+ stg.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<8)return;if(open){const d=dx<0?1:-1;if(d>0&&at>=N||d<0&&!at){if(d<0&&dx>40){g=null;prev()}return}g.d=d;g.l=leaf(d>0?at:at-1,9);bend(g.l,d>0?0:1,d);g.home=at;if(d>0)put(at+1)}g.on=true;busy=true;stg.setPointerCapture(g.id)}
+  const dt=e.timeStamp-g.t;if(dt>0){g.v=g.v*.6+(e.clientX-g.lx)/dt*.4;g.t=e.timeStamp;g.lx=e.clientX}
+  if(open){g.p=Math.min(.98,Math.max(0,-g.d*dx/(W*1.05)));bend(g.l,g.d>0?g.p:1-g.p,g.d)}else set({...pose,ry:g.ry+dx*.55,rx:Math.max(-30,Math.min(30,g.rx-dy*.2))})});
+ const up=async e=>{if(!g||e.pointerId!==g.id)return;const f=g;g=null;if(!f.on)return;el.dataset.drag=1;setTimeout(()=>delete el.dataset.drag,60);
+  if(!open){const a=pose,r=Math.round((pose.ry-14)/360)*360,b=SHUT();b.ry+=r;await run(700,v=>set(mix(a,b,out(v))));set(SHUT());busy=false;return}
+  const p=f.p||0,yes=e.type!=="pointercancel"&&(p>.4||-f.d*f.v>.35);
+  if(yes){if(f.d>0)at=f.home;const c=1-p;await run(180+420*c,v=>{const u=p+c*out(v);bend(f.l,f.d>0?u:1-u,f.d)});put(f.home+f.d)}else{await run(320,v=>{const u=p*(1-out(v));bend(f.l,f.d>0?u:1-u,f.d)});put(f.home)}f.l.r.remove();cur.style.setProperty("--sh",0);busy=false};
+ stg.addEventListener("pointerup",up);stg.addEventListener("pointercancel",up);
+ el.addEventListener("click",e=>{if(el.dataset.drag){e.stopPropagation();e.preventDefault();return}const b=e.target.closest("button"),d=b?b.dataset:{};if(d.rd==="close")o.onBack();else if(d.rd==="next")next();else if(d.rd==="prev")prev();else if(d.rd==="cal"){if(!open)unfold();else goTo(0)}else if(d.pg)goTo(K.indexOf(d.pg)+1);else if(!b&&stg.contains(e.target)){if(!open)unfold();else{const r=bk.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x>.8)next();else if(x<.2&&at)prev()}}},true);
+ const key=e=>{if(dead)return document.removeEventListener("keydown",key);if(document.querySelector("dialog[open]"))return;if(e.key==="Escape")o.onBack();else if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev()};document.addEventListener("keydown",key);
+ const ro=new ResizeObserver(()=>{if(dead||busy||!W)return;const w=W,h=H;size();if(w!==W||h!==H){put(at);set(open?OPEN():SHUT());cover(open?180:0)}});
+ document.body.append(el);size();put(0);cover(0);fitSpine();set(spine());o.from().style.visibility="hidden";el.querySelectorAll(".glass").forEach(glass);
+ q("[data-rd=close]").focus({preventScroll:true});ro.observe(stg);
+ const born=(async()=>{const a=pose,b=SHUT();requestAnimationFrame(()=>el.classList.add("in"));await run(1150,v=>{const t=io(Math.min(1,v/.86)),r=io(Math.max(0,(v-.2)/.8)),p=mix(a,b,t,r);p.z+=Math.sin(Math.PI*Math.min(1,v*1.1))*40;set(p)});busy=false;lab();if(o.goal){await unfold();await goTo(K.indexOf(o.goal)+1)}})();
+ return{m,el,page:()=>at?K[at-1]:"",refresh(){if(!busy)put(at)},async close(){if(dead)return;await born;while(busy&&!dead)await new Promise(r=>setTimeout(r,30));busy=true;if(open)await fold(560);const a=pose;el.classList.remove("in");const b=spine();await run(760,v=>set(mix(a,b,io(v),io(Math.min(1,v/.8)))));dead=true;ro.disconnect();o.from().style.visibility="";el.remove();o.onClose&&o.onClose()},kill(){dead=true;ro.disconnect();el.remove()}}}
 /* ---- 月曆、週曆、年曆：都回傳 HTML 字串，日期一律是 "2027-05-12" ---- */
 const WD="MTWTFSS",DN=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],MN=["January","February","March","April","May","June","July","August","September","October","November","December"],DAY=864e5;
 const pad=n=>String(n).padStart(2,"0");
@@ -240,5 +346,5 @@ const glass=el=>{if(!window.chrome||!CSS.supports("backdrop-filter","url(#a)"))r
   s.innerHTML=`<svg width="0" height="0"><filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="b" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;document.body.append(s)}
  el.style.backdropFilter=`url(#${id}) saturate(1.8)`};
 
-window.Y27={icon,MN,DN,md,glass,picker,CATS,dotYear,dotDay,bingoHead,bingoText,collage,monthCover,monthPoster,monthCal,weekDone,weekHead,yearCal,weekNo,weekMonth,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
+window.Y27={icon,MN,DN,md,glass,picker,CATS,dotYear,dotDay,bingoHead,bingoText,collage,monthCover,monthPoster,shelf,openBook,bookCover,bookDays,monthCal,weekDone,weekHead,yearCal,weekNo,weekMonth,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
 })();
