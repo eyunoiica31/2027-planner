@@ -84,3 +84,9 @@ dialog .row .warn{color:var(--pal-red)}
  dialog{width:430px;max-width:430px;margin-inline:auto}
 }
 .shelves{padding-top:var(--space-3)}#toast{z-index:40}
+
+/* 書架頁：標題列、下面兩張目標 */
+.shtop{display:flex;justify-content:space-between;align-items:center;padding:var(--space-1) 0}.shtop h1{margin:0}
+.prow{justify-content:space-between}
+.gls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1);padding-top:var(--space-1)}.gls a{display:grid;gap:4px;padding:var(--space-2);border-radius:var(--radius);background:var(--pal-seashell);color:var(--ink);text-decoration:none}.gls b{font-weight:600}.gls small{font-size:var(--caption)}.gls a:active{opacity:.6}
+.dayhero h1 small{display:block;font-size:var(--body);font-weight:500;line-height:1.5;letter-spacing:0}

@@ -2,7 +2,7 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],{esc,addDays,dow,pad}={pad:n=>String(n).padStart(2,"0"),...Y27};
 const main=$("#main"),dlg=$("#dlg");
 const localKey=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-let today=localKey(),page="",month=1,week="",sel="",dots=null,cover=null,lastG="bingo",lastC="month",seen=false,on=0,draft="",skip=false;
+let today=localKey(),page="",month=1,week="",sel="",dots=null,cover=null,lastG="bingo",seen=false,on=0,draft="",skip=false;
 const clampW=k=>k<"2026-12-21"?"2026-12-21":k>"2027-12-27"?"2027-12-27":k,monday=k=>clampW(addDays(k,-dow(k)));
 const LIM={min:"2026-12-21",max:"2028-01-02"},clampD=k=>k<LIM.min?LIM.min:k>LIM.max?LIM.max:k;
 const nowM=()=>today<"2027-01-01"?1:today>"2027-12-31"?12:+today.slice(5,7);
@@ -48,24 +48,23 @@ const fitMonth=()=>{const pt=$(".ptop"),mc=$("#mcal .mc");let top=326,y=0;if(tru
 new ResizeObserver(()=>{if(page==="month"&&cover)fitMonth()}).observe($("#note"));
 main.addEventListener("click",e=>{if(e.target.closest(".ptop")&&cover)cover.play()});
 let vw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==vw){vw=innerWidth;if(page==="month")P.month.fill()}});
-/* 圖的下面：週、月、年直接切換，停在同一段時間。一頁只有這一個切換 */
-const scope=p=>{const t=Y27.weekMonth(monday(today)),f=monday("2027-"+pad(month)+"-01"),w=p==="week"?week:p==="month"&&month!==t?(Y27.weekMonth(f)===month?f:addDays(f,7)):monday(clampD(today)),m=p==="week"?Y27.weekMonth(week):p==="month"?month:nowM();
- return(v,q,n)=>`<div class="prow"><nav class="seg scope" aria-label="Calendar view">${[["week","Week","week-"+w],["month","Month","month-"+m],["books","Books","books"]].map(x=>`<a href="#${x[2]}"${x[0]===p||p==="year"&&x[0]==="books"?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:p==="books"?`<nav class="tg glass"><a class="btn quiet icon" href="#year" aria-label="Whole year">${S("cal",20)}</a></nav>`:""}</div>`};
+/* 週、月、年都從書架進來，左邊一顆返回，右邊換前後。沒有切換列 */
+const bar=(v,q,n)=>`<div class="prow"><a class="btn second icon glass" href="#books" aria-label="Back to the shelf">${S("left",20)}</a>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:""}</div>`;
 
 /* 獨立網站還沒有目標時，Bingo 和 List 最上面先放匯入 */
 const gNone=()=>window.Y27_APP?`<section class="vnone" id="gnone" hidden><h2 class="t-title">No goals on this device</h2><p>Copy your goals text, then tap Paste goals.</p><button class="btn" data-paste>Paste goals</button><label class="btn second filebtn"><input class="vh" data-imp type="file" accept=".json,application/json">Import file</label><input class="input" id="gn-p" data-pastebox type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste here" aria-label="Paste goals" hidden></section>`:"";
 const noGoals=()=>{const e=$("#gnone"),x=!!e&&!store.goals.size;if(e)e.hidden=!x;return x};
 /* ---- 頁面：shell 只在換頁時畫，fill 在資料改變時更新 ---- */
 const P={
- today:{shell:()=>`<div class="wrap edge"><section class="dayhero"><h1><span class="vh">Today is ${DN[dow(today)]}, ${md(today)}</span><span aria-hidden="true">${MN[today.slice(5,7)-1]}<br>${DN[dow(today)]}</span></h1><p id="tcount"></p><canvas id="dday" aria-hidden="true"></canvas></section></div>
+ today:{shell:()=>`<div class="wrap edge"><section class="dayhero"><h1><span class="vh">Today is ${DN[dow(today)]}, ${md(today)}</span><span aria-hidden="true"><small>${MN[today.slice(5,7)-1]}</small>${DN[dow(today)]}</span></h1><p id="tcount"></p><canvas id="dday" aria-hidden="true"></canvas></section></div>
   <div class="wrap daily"><h2 class="vh">To do</h2><div class="seg" role="group" aria-label="Which day">${["Today","Tomorrow"].map((x,i)=>`<button data-on="${i}">${x}</button>`).join("")}</div>${adder("d","")}<div id="blocks"></div></div>`,
   fill(){const a=open0(),b=next0(),h=did().filter(t=>t.d===today),l=on?b:a,f=$("[data-add] .input");if(!dots)dots=Y27.dotDay($("#dday"),{day:+today.slice(8),m:+today.slice(5,7),intro:!seen});seen=true;
    $$("[data-on]").forEach(e=>e.setAttribute("aria-pressed",+e.dataset.on===on));f.placeholder=on?"Add for tomorrow":"Add for today";f.setAttribute("aria-label",f.placeholder);if(draft&&!f.value)f.value=draft;
    part("tcount",h.length?`${h.length} done`:"");
    part("blocks",l.length?`<ul class="blks">${l.map(block).join("")}</ul>`:`<p class="empty">${on?"Whatever comes to mind for tomorrow, write it here.":h.length?"All done for today.":"Nothing for today yet."}</p>`)}},
- books:{shell:()=>`<div class="wrap">${scope("books")()}</div><div class="wrap shelves"><h1 class="vh">Bookshelf</h1><div id="shelf"></div></div>`,
-  fill(){const L=lit(),n=[0];for(let m=1;m<13;m++)n[m]=Y27.bookDays(m).filter(k=>L.has(k)||dayPic(k)).length;part("shelf",Y27.shelf(n));if(book){$$(".sp").forEach(e=>e.style.animation="none");$(`[data-book="${book.m}"] .sp`).style.visibility="hidden"}book?.refresh()}},
- year:{shell:()=>`<div class="wrap"><section class="hero"><h1 class="vh">2027</h1><canvas id="dots" role="img" aria-label="365 dots form 2027, one dot per day"></canvas><footer><p id="yinfo"></p></footer></section>${scope("year")()}</div>
+ books:{shell:()=>`<div class="wrap shelves"><header class="shtop"><h1 class="t-title">2027</h1><nav class="tg glass"><a class="btn quiet icon" href="#year" aria-label="Whole year">${S("cal",20)}</a></nav></header><div id="shelf"></div><nav class="gls" id="gls" aria-label="Goals"></nav></div>`,
+  fill(){const L=lit(),n=[0];for(let m=1;m<13;m++)n[m]=Y27.bookDays(m).filter(k=>L.has(k)||dayPic(k)).length;part("shelf",Y27.shelf(n));{const w=monday(clampD(today)),m=nowM(),c=l=>l.length?`${l.filter(t=>t.d).length} of ${l.length} done`:"Set a goal";part("gls",[["week-"+w,"This week",list("w",w)],["month-"+m,MN[m-1],list("m","2027-"+pad(m))]].map(([h,t,l])=>`<a href="#${h}"><b>${t}</b><small>${c(l)}</small></a>`).join(""))}if(book){$$(".sp").forEach(e=>e.style.animation="none");$(`[data-book="${book.m}"] .sp`).style.visibility="hidden"}book?.refresh()}},
+ year:{shell:()=>`<div class="wrap"><section class="hero"><h1 class="vh">2027</h1><canvas id="dots" role="img" aria-label="365 dots form 2027, one dot per day"></canvas><footer><p id="yinfo"></p></footer></section>${bar()}</div>
   <div class="wrap" style="padding-top:var(--space-2)"><section class="sec full"><h2 class="vh">Calendar</h2><div id="ycal"></div></section></div>`,
   fill(){const L=lit(),set=new Set([...L].filter(k=>k.startsWith("2027")).map(k=>Math.round((Y27.toT(k)-Y27.toT("2027-01-01"))/864e5))),n=Math.round((Y27.toT(today)-Y27.toT("2027-01-01"))/864e5);
    if(!dots)dots=Y27.dotYear($("#dots"),{lit:set,today:n,intro:true,onPick:i=>openWeek(addDays("2027-01-01",i))});else dots.update({lit:set,today:n});
@@ -75,7 +74,7 @@ const P={
   fill(){const g=goals();noGoals();part("ycount",`${g.filter(x=>x.d).length} / 25 done`);
    part("ygoals",["Work","Language","World","Money","Life"].map(c=>{const x=g.filter(y=>y.cat===c).sort((a,b)=>a.m-b.m);return`<section><h3 class="t-heading">${c}</h3><ul class="goals">${x.map(goalRow).join("")}</ul></section>`}).join(""))}},
  month:{shell:()=>`<canvas class="cover" id="cover"></canvas>
-  <div class="wrap"><h1 class="vh">${MN[month-1]}</h1><div class="ptop" data-swipe="month"></div>${scope("month")("month",month<2?"":"month-"+(month-1),month>11?"":"month-"+(month+1))}
+  <div class="wrap"><h1 class="vh">${MN[month-1]}</h1><div class="ptop" data-swipe="month"></div>${bar("month",month<2?"":"month-"+(month-1),month>11?"":"month-"+(month+1))}
   <div id="mcal" data-swipe="month"></div>
   <section class="stack mgoal"><h2 class="t-title">Goals for ${MN[month-1]}</h2>${adder("m|2027-"+pad(month),"Add a goal for "+MN[month-1])}<div id="monl"></div><button class="btn quiet" id="mvm" data-move="m">Move unfinished to next month</button></section><section id="mgs" style="padding-top:var(--space-3)"><h2 class="t-heading">Year goals due in ${MN[month-1]}</h2><div id="mgoals"></div></section></div>`,
   fill(){const p="2027-"+pad(month);
@@ -83,7 +82,7 @@ const P={
    const ms=list("m",p);part("monl",rows(ms));$("#mvm").hidden=month>11||!ms.some(t=>!t.d);
    const g=goals().filter(x=>x.m===month);$("#mgs").hidden=!g.length;part("mgoals",`<ul class="goals">${g.map(goalRow).join("")}</ul>`)}},
  week:{shell(){const e=addDays(week,6),a=+week.slice(5,7),b=+e.slice(5,7),p=week<="2026-12-21"?"":"week-"+addDays(week,-7),n=week>="2027-12-27"?"":"week-"+addDays(week,7);return`
-  <div class="wrap"><div data-swipe="week">${Y27.weekHead(week,`${md(week)} to ${a===b?+e.slice(8):md(e)}`)}</div>${scope("week")("week",p,n)}</div>
+  <div class="wrap"><div data-swipe="week">${Y27.weekHead(week,`${md(week)} to ${a===b?+e.slice(8):md(e)}`)}</div>${bar("week",p,n)}</div>
   <div class="wrap wgoal"><section class="sec"><h2 class="t-title">Goals this week</h2><div class="stack">${adder("w|"+week,"Add a goal for this week")}<div id="weekl"></div><button class="btn quiet" id="mvw" data-move="w">Move unfinished to next week</button></div></section>
   <section class="sec"><h2 class="t-title">Done</h2><div id="wdone"></div></section></div>`},
   fill(){const h=did();part("wdone",Y27.weekDone(week,{today,items:k=>h.filter(t=>t.d===k),row:dRow}));const w=list("w",week);part("weekl",rows(w));$("#mvw").hidden=week>="2027-12-27"||!w.some(t=>!t.d)}},
@@ -102,10 +101,10 @@ const bookDay=k=>({items:did().filter(t=>t.d===k).map(t=>t.t),photo:dayPic(k),ad
 const showBook=arg=>{const k=/^202[67]-\d\d-\d\d$/.test(arg)?arg:"",m=k?k<"2027"?1:+k.slice(5,7):+arg;if(!(m>=1&&m<=12))return;if(book)return;const from=()=>$(`[data-book="${m}"] .sp`);main.inert=$("#nav").inert=true;book=Y27.openBook({m,from,today,day:bookDay,goal:Y27.bookDays(m).includes(k)?k:"",onBack:()=>go("books")})};
 const shutBook=()=>{const b=book;if(!b)return;main.inert=$("#nav").inert=false;b.close().then(()=>{if(book===b)book=null;$(`[data-book="${b.m}"]`)?.focus({preventScroll:true})})};
 const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p,...r]=location.hash.slice(1).split("-");const arg=r.join("-");
- if(p==="book"&&page==="books"){showBook(arg);return}if(p==="books"&&page==="books"&&book){shutBook();return}if(book){book.kill();book=null;main.inert=$("#nav").inert=false}const want=p==="book"?arg:"";if(want)p="books";if(p==="goals")p=lastG;if(p==="cal")p=lastC;if(!P[p])p="today";
+ if(p==="book"&&page==="books"){showBook(arg);return}if(p==="books"&&page==="books"&&book){shutBook();return}if(book){book.kill();book=null;main.inert=$("#nav").inert=false}const want=p==="book"?arg:"";if(want)p="books";if(p==="goals")p=lastG;if(p==="cal")p="books";if(!P[p])p="today";
  if(p==="month")month=/^([1-9]|1[0-2])$/.test(arg)?+arg:nowM();
  if(p==="week")week=monday(/^202[67]-\d\d-\d\d$/.test(arg)&&!isNaN(Y27.toT(arg))?arg:today);
- page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"month",year:"month",books:"month",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="month")lastC=p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
+ page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"books",month:"books",year:"books",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
  $$("#nav a[data-p]").forEach(a=>a.dataset.p===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&true)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel="";if(want)setTimeout(()=>page==="books"&&showBook(want),700)};
 /* 從月曆點一天，進到那天（或那一週） */
