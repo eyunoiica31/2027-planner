@@ -196,7 +196,29 @@ const BASE=[[4,28],[7,29],[15,27],[22,30],[25,26]];
 const FILL=[11,18,1,28,13,16,9,20,5,24,2,27,10,19,12,17,8,21,6,23,3,26,0,29,14],BD=i=>BEAD.has(i)||i>28;
 const slot=(j,i)=>{const d=22+j*10.9,a=d*Math.PI/180,r=BD(i)?30.6:j%2?39.2:37.4;return[50+r*Math.sin(a),50-r*Math.cos(a),BD(i)?d:d+180]};
 /* on: 已達成的編號，照達成的先後 */
-const bracelet=(on,total,sel)=>{const h=(j,i,k)=>{const[x,y,a]=slot(j,i),b=BD(i)?" thr":"",s=`style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--a:${a.toFixed(1)}deg;--k:${k}"`;return i>25?`<span class="ch base${b}" ${s}>${wimg(i)}</span>`:`<button class="ch${b}${i===sel?" on":""}" data-charm="${i}" ${s}>${wimg(i)}</button>`};return`<div class="brace${on.length>9?" full":""}"><span class="chain">${wimg(25)}</span>${BASE.map(([j,i],k)=>h(j,i,k)).join("")}${on.map((i,k)=>h(FILL[k],i,k)).join("")}</div>`};
+const bracelet=(on,total,sel)=>{const h=(j,i,k)=>{const[x,y,a]=slot(j,i),b=BD(i)?" thr":"",s=`style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--a:${a.toFixed(1)}deg;--k:${k}"`;return i>25?`<button class="ch base${b}" data-look="${i}" aria-label="Look at this charm" ${s}>${wimg(i)}</button>`:`<button class="ch${b}${i===sel?" on":""}" data-charm="${i}" ${s}>${wimg(i)}</button>`};return`<div class="brace${on.length>9?" full":""}"><span class="chain">${wimg(25)}</span>${BASE.map(([j,i],k)=>h(j,i,k)).join("")}${on.map((i,k)=>h(FILL[k],i,k)).join("")}</div>`};
+/* 轉手鍊：抓著圈圈撥，放手會慢慢停。墜子掛在鍊子上，轉的時候會慢半拍晃回來。角度存在 ring.rot，重畫也不會跳 */
+const ring={rot:0,moved:false};
+const spinRing=(box,intro)=>{let v=0,sw=0,sv=0,raf=0,last=0,p=null,tx=0;const soft=calm.matches;box.classList.add("spun");
+ const put=()=>{box.style.setProperty("--rot",ring.rot.toFixed(2)+"deg");box.style.setProperty("--sw",sw.toFixed(2)+"deg")};
+ const step=t=>{raf=0;if(!box.isConnected)return;const d=Math.min(.032,(t-(last||t))/1e3);last=t;if(!p){ring.rot+=v*d;v*=Math.exp(-1.5*d);if(Math.abs(v)<1.5)v=0}
+  /* 晃動：彈簧加阻尼，被轉速往後拉 */if(!soft){sv+=(-90*sw-6.5*sv-v*7.5)*d;sw=Math.max(-34,Math.min(34,sw+sv*d))}put();
+  if(p&&t-tx>60)v*=.7;if(p||v||Math.abs(sw)>.05||Math.abs(sv)>.5)raf=requestAnimationFrame(step);else{sw=sv=last=0;put();box.classList.remove("live")}};
+ const run=()=>{box.classList.add("live");if(!raf){last=0;raf=requestAnimationFrame(step)}};
+ box.addEventListener("pointerdown",e=>{if(e.button)return;const r=box.getBoundingClientRect();p={id:e.pointerId,cx:r.x+r.width/2,cy:r.y+r.height/2,R:r.width*.18,x:e.clientX,y:e.clientY,t:e.timeStamp,far:0};ring.moved=false;v=0});
+ box.addEventListener("pointermove",e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.far+=Math.hypot(dx,dy);if(p.far<6)return;if(!ring.moved){ring.moved=true;box.setPointerCapture(p.id);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;run();return}
+  const rx=p.x-p.cx,ry=p.y-p.cy,g=(rx*dy-ry*dx)/Math.max(rx*rx+ry*ry,p.R*p.R)*180/Math.PI,dt=Math.max(4,e.timeStamp-p.t);ring.rot+=g;v=Math.max(-720,Math.min(720,v*.6+g/dt*1e3*.4));tx=performance.now();p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;run()});
+ const up=()=>{if(!p)return;p=null;if(ring.moved&&!soft)run();else v=0;setTimeout(()=>ring.moved=false,0)};box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+ put();if(intro&&!soft){ring.rot=-64;v=96;run()}};
+/* 拿起一個墜子看：36 張真的轉一圈的圖。左右撥，放手會再轉一下；沒碰之前自己慢慢轉 */
+const turnCharm=(box,i)=>{const N=36,G=6,c=document.createElement("canvas"),x=c.getContext("2d"),im=new Image;box.innerHTML=cimg(i);let f=0,v=calm.matches?0:6,p=null,raf=0,last=0,auto=!calm.matches,shown=-1;c.width=c.height=440;c.setAttribute("aria-hidden","true");
+ const draw=()=>{const k=((Math.round(f)%N)+N)%N;if(k===shown)return;shown=k;const z=im.naturalWidth/G;x.clearRect(0,0,440,440);x.drawImage(im,k%G*z,(k/G|0)*z,z,z,0,0,440,440)};
+ const step=t=>{raf=0;if(!box.isConnected)return;const d=Math.min(.04,(t-(last||t))/1e3);last=t;if(!p){f+=v*d;if(!auto){v*=Math.exp(-2.2*d);if(Math.abs(v)<.6)v=0}}draw();if(p||v)raf=requestAnimationFrame(step);else last=0};const run=()=>{if(!raf){last=0;raf=requestAnimationFrame(step)}};
+ im.onload=()=>{box.replaceChildren(c);box.classList.add("ok");draw();run()};im.src=cvr("turn-"+i);
+ box.onpointerdown=e=>{p={x:e.clientX,t:e.timeStamp};auto=false;v=0;box.setPointerCapture(e.pointerId);if(shown>=0)run()};
+ box.onpointermove=e=>{if(!p)return;const g=(e.clientX-p.x)/box.clientWidth*N*.75,dt=Math.max(4,e.timeStamp-p.t);f+=g;v=Math.max(-70,Math.min(70,v*.6+g/dt*1e3*.4));p={x:e.clientX,t:e.timeStamp}};
+ box.onpointerup=box.onpointercancel=()=>{p=null;if(shown>=0)run()};
+ box.onkeydown=e=>{const g=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!g||shown<0)return;e.preventDefault();auto=false;v=0;f+=g;draw()}};
 /* 紙片：顏色固定用色卡，每片有自己的紙紋和影子 */
 const PAPER=["#c63f3e","#eac119","#808bc5","#eaa7c7","#245e55","#9ed6df","#ed773c","#eae4da"];
 const paper=c=>{const k="p"+c;if(puffs.has(k))return puffs.get(k);const z=64,e=document.createElement("canvas");e.width=e.height=z;const x=e.getContext("2d"),r=z*.36;x.shadowColor="rgba(20,18,14,.34)";x.shadowBlur=3;x.shadowOffsetX=1.5;x.shadowOffsetY=2.5;x.fillStyle=c;x.beginPath();x.arc(z/2,z/2,r,0,7);x.fill();x.shadowColor="transparent";x.globalCompositeOperation="source-atop";
@@ -257,5 +279,5 @@ const glass=el=>{if(!window.chrome||!CSS.supports("backdrop-filter","url(#a)"))r
   s.innerHTML=`<svg width="0" height="0"><filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="b" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;document.body.append(s)}
  el.style.backdropFilter=`url(#${id}) saturate(1.8)`};
 
-window.Y27={icon,MN,DN,md,glass,picker,CATS,dotDay,bingoHead,bingoText,bracelet,charm:cimg,confetti,letters,drawIn,mstar,stars,score,PGC,empty,collage,shelf,covers,stamps,skin,burst,openBook,calPage,bookCover,bookDays,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
+window.Y27={icon,MN,DN,md,glass,picker,CATS,dotDay,bingoHead,bingoText,bracelet,charm:cimg,ring,spinRing,turnCharm,confetti,letters,drawIn,mstar,stars,score,PGC,empty,collage,shelf,covers,stamps,skin,burst,openBook,calPage,bookCover,bookDays,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
 })();
