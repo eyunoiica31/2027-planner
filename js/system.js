@@ -44,7 +44,7 @@ const dotAs=(x,m,X,Y,r,i)=>{const poly=p=>{x.beginPath();p.forEach((q,k)=>x[k?"l
  else{x.beginPath();x.arc(X,Y,r,0,7);x.fill()}};
 /* 首頁：點先拼成 2027，再重新排成今天的日期。opt: day(1 到 31)、m(月份，決定點的形狀)、intro。畫在 primary 底上 */
 function dotDay(cv,opt){opt=opt||{};const x=cv.getContext("2d"),N=365;let W=0,H=0,raf=0,t0=0,A=[],B=[],still=true;const S=Array.from({length:N},()=>[Math.random(),Math.random(),Math.random()*.4]);
- const shape=(txt,fit)=>{const g=[...txt].map(c=>DAYS[c]),R=g[0].length,cols=g.reduce((a,c)=>a+c[0].length,0)+2*(g.length-1),c=Math.min(W/cols,H/R),out=[];let ox=fit?(W-cols*c)/2:0;g.forEach(q=>{q.forEach((l,j)=>[...l].forEach((ch,i)=>{if(ch==="#")out.push([ox+(i+.5)*c,(H-R*c)/(fit?2:1)+(j+.5)*c,c*.42])}));ox+=(q[0].length+2)*c});return Array.from({length:N},(_,i)=>out[i%out.length])};
+ const shape=(txt,fit)=>{const g=[...txt].map(c=>DAYS[c]),R=g[0].length,cols=g.reduce((a,c)=>a+c[0].length,0)+2*(g.length-1),c=Math.min(W/cols,H/R),out=[];let ox=fit?(W-cols*c)/2:W-cols*c;g.forEach(q=>{q.forEach((l,j)=>[...l].forEach((ch,i)=>{if(ch==="#")out.push([ox+(i+.5)*c,(H-R*c)/2+(j+.5)*c,c*.42])}));ox+=(q[0].length+2)*c});return Array.from({length:N},(_,i)=>out[i%out.length])};
  const layout=()=>{W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const q=Math.min(2,devicePixelRatio||1);cv.width=W*q;cv.height=H*q;x.setTransform(q,0,0,q,0,0);A=shape("2027",true);B=shape(String(opt.day),false)};
  const ease=v=>{v=Math.min(1,Math.max(0,v));return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
  const paint=now=>{raf=0;if(!B.length)return;const t=(now-t0)/1000;x.clearRect(0,0,W,H);const col=getComputedStyle(cv).color,sp=[0,1].map(j=>puff(col,opt.m+"-"+j,(q,a,s)=>dotAs(q,opt.m,a,a,s,j)));

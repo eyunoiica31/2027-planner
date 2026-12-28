@@ -314,9 +314,9 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 
 .nav a svg{width:30px;height:30px}.nav .btn svg{width:28px;height:28px}
 /* 今天：首頁的日期 */
-.dayhero{background:var(--block,var(--primary));color:var(--on,var(--bg));border-radius:var(--radius);padding:var(--space-2);display:grid;grid-template:auto 176px/1fr auto;gap:var(--space-2)}
-.dayhero h1{font-size:var(--title);font-weight:600;line-height:1.3;letter-spacing:-.01em}
-.dayhero p{text-align:right}.dayhero canvas{grid-column:1/-1;width:100%;height:100%;display:block}
+.dayhero{background:var(--block,var(--primary));color:var(--on,var(--bg));border-radius:var(--radius);padding:var(--space-2);display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1.1fr);column-gap:var(--space-2)}
+.dayhero h1,.dayhero p{margin:0}.dayhero h1{font-size:var(--title);font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.dayhero p{align-self:end;font-size:var(--caption);line-height:1.5}.dayhero canvas{grid-area:1/2/3/3;width:100%;height:72px;display:block}
 /* 首頁的新增欄 */
 .add.big{border-radius:999px;background:var(--pal-seashell);align-items:center;padding:4px}.add.big .btn{background:var(--primary);color:var(--bg)}
 .add.big{margin-bottom:var(--space-1)}.add.big .input{background:none;padding-left:12px}.add.big:focus-within{outline:2px solid var(--primary);outline-offset:0}.add.big .input:focus{outline:0;box-shadow:none}
@@ -351,7 +351,6 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 /* 週和月的目標：一樣沒有底色 */
 .task{background:none;padding-inline:0}.task .txt{font-weight:500}.stack .tasks{gap:0}
 @media(prefers-reduced-motion:reduce){.blk{transition:none}}
-.dayhero{grid-template:auto 120px auto/1fr auto}.dayhero>div{grid-column:1/-1;min-width:0}.dayhero>div:empty{display:none}
 .task span.tick{cursor:default}
 button.tick::before{content:none}
 
