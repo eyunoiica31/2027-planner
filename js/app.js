@@ -85,7 +85,7 @@ const P={
  bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-4)"><section class="sec bg"><div><h1 class="t-title">2027 Bingo</h1><div class="stat" id="bstat" style="margin-top:var(--space-2)"></div></div><div class="card-b">${Y27.bingoHead()}<div class="bingo big" id="board"></div></div></section></div>`,
   fill(){const g=goals(),w=LINES.filter(l=>l.every(i=>g[i].d)),win=new Set(w.flat());part("bstat",`<p><span class="count">${g.filter(x=>x.d).length}</span><br><span class="t-caption">of 25 done</span></p><p><span class="count">${w.length}</span><br><span class="t-caption">${w.length===1?"line":"lines"}</span></p>`);
    part("board",g.map(x=>`<button class="sq${x.d?" done":""}${win.has(x.i)?" win":""}" data-goal="${x.i}" aria-label="${esc(x.text)}${x.d?", done":""}"><b>${esc(x.big)}</b><span>${x.goal&&!x.d&&x.n?`${x.n} / ${x.goal}`:esc(x.small)}</span></button>`).join(""))}},
- vision:{shell:()=>seg("vision")+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div><div class="visb"><p class="t-caption">Tap a photo to change it</p><button class="btn" data-arr id="arrb">Arrange</button><button class="btn second" data-ph="next">Add photos</button></div></div>`,
+ vision:{shell:()=>seg("vision")+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div><div class="visb"><p class="t-caption">Tap a photo to change it</p><button class="btn" data-arr id="arrb">Arrange</button><button class="btn second" data-png>Save PNG</button><button class="btn second" data-ph="next">Add photos</button></div></div>`,
   fill(){const L=board(),bg=!!L.own;$("#vis").style.cssText=`aspect-ratio:100/${L.H}${bg?";background:var(--pal-seashell)":""}`;part("vis",boardHTML(L));$("#arrb").hidden=!L.any}}
 };
 /* ---- 換頁 ---- */
@@ -130,17 +130,27 @@ const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math
 const shipped=i=>window.Y27_APP?"":`photos/${i}.webp`,pic=i=>{const v=store.vision.get("v"+i)||{};return ph(v)||(v.off?"":shipped(i))};
 const board=()=>{const R=BOARD.r.map((r,i)=>{const v=store.vision.get("v"+i)||{};return ph(v)&&v.r>.2&&v.r<5?v.r:r}),L=Y27.collage(BOARD,R),ok=BOARD.r.map((_,i)=>pic(i));let own=null;
  try{const o=JSON.parse((store.meta.get("board")||{}).j||"null"),n=a=>a.every(Number.isFinite);if(o&&o.p.length===R.length&&o.p.every(n)&&n(o.y))own=o}catch{}
- const y=own?own.y:[BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],60];
- return{H:own?own.H:L.H,own,any:ok.some(Boolean),ok,R,over:L.over,y:[...y],P:(own?own.p.map(([x,y,w,z],i)=>[x,y,w,w*R[i],z]):L.P.map(p=>[...p]))}};
+ const y=own?own.y:[BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],90];
+ return{H:own?own.H:L.H,own,no:!!(own?own.no:BOARD.no),any:ok.some(Boolean),ok,R,over:L.over,y:[...y],P:(own?own.p.map(([x,y,w,z],i)=>[x,y,w,w*R[i],z]):L.P.map(p=>[...p]))}};
 const pc=(n,t)=>(n/t*100).toFixed(3)+"%",at=(p,H)=>`left:${pc(p[0],100)};top:${pc(p[1],H)};width:${pc(p[2],100)};height:${pc(p[3],H)};z-index:${p[4]}`;
-const boardHTML=L=>L.P.map((p,i)=>{const ok=L.ok[i],c=L.over.has(i);return(c||L.own)&&!ok?"":`<button class="ph${c?" c":""}" data-ph="${i}" aria-label="Photo ${i+1}, ${ok?"change":"add"}" style="${at(p,L.H)}">${ok?`<img src="${ok}" alt="" draggable="false">`:""}</button>`}).join("")+`<p class="yr" aria-hidden="true" style="left:${L.y[0]}%;top:${pc(L.y[1],L.H)};width:${L.y[2]}%;z-index:${L.y[3]}"></p>`;
+const boardHTML=L=>L.P.map((p,i)=>{const ok=L.ok[i],c=L.over.has(i);return(c||L.own)&&!ok?"":`<button class="ph${c?" c":""}" data-ph="${i}" aria-label="Photo ${i+1}, ${ok?"change":"add"}" style="${at(p,L.H)}">${ok?`<img src="${ok}" alt="" draggable="false">`:""}</button>`}).join("")+`<p class="yr"${L.no?" hidden":""} aria-hidden="true" style="left:${L.y[0]}%;top:${pc(L.y[1],L.H)};width:${L.y[2]}%;z-index:${L.y[3]}"></p>`;
+/* 把板子畫成 1290 寬的 PNG */
+const Y27P=["M13 42V40A27 27 0 1 1 59.1 59.1L22 96.2M4 87H82","M106 50A37 37 0 1 1 180 50A37 37 0 1 1 106 50Z","M217 42V40A27 27 0 1 1 263.1 59.1L226 96.2M208 87H286"],Y27F="M294 0h82v20l-38 80h-30l35-74h-49z";
+const savePNG=async(L,btn)=>{btn.disabled=true;try{const k=12.9,c=document.createElement("canvas"),x=c.getContext("2d");c.width=1290;c.height=Math.round(L.H*k);x.fillStyle="#eae4da";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";
+ const im=await Promise.all(L.P.map((_,i)=>L.ok[i]?new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=L.ok[i]}):null)),o=[...L.P.keys()].filter(i=>im[i]).map(i=>[L.P[i][4],i]);if(!L.no)o.push([L.y[3],-1]);o.sort((a,b)=>a[0]-b[0]);
+ for(const[,i]of o)if(i>=0){const p=L.P[i];x.drawImage(im[i],Math.floor(p[0]*k),Math.floor(p[1]*k),Math.ceil(p[2]*k)+1,Math.ceil(p[3]*k)+1)}else{x.save();x.translate(L.y[0]*k,L.y[1]*k);x.scale(L.y[2]*k/376,L.y[2]*k/376);x.strokeStyle=x.fillStyle="#eae4da";x.lineWidth=26;Y27P.forEach(d=>x.stroke(new Path2D(d)));x.fill(new Path2D(Y27F));x.restore()}
+ const b=await new Promise((r,j)=>c.toBlob(v=>v?r(v):j(Error("blob")),"image/png")),n="2027-vision-board.png",f=new File([b],n,{type:"image/png"});
+ if(!window.Y27_APP){const d=await claude.use("downloads");if(!d)throw Error("off");await d.save({filename:n,data:b})}
+ else if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+ else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+ }catch(e){if(e?.name!=="AbortError"&&e?.code!=="declined")toast("PNG not saved. Try again.")}finally{btn.disabled=false}};
 const arrange=()=>{const L=board(),box=document.createElement("div");box.className="arr";box.setAttribute("role","dialog");box.setAttribute("aria-label","Arrange photos");
- box.innerHTML=`<header class="sh"><button class="btn second icon glass" data-x="no" aria-label="Cancel">${S("x")}</button><h2>Drag to move, pinch to resize</h2><button class="btn icon ok" data-x="ok" aria-label="Save">${S("check")}</button></header><div class="area"><div class="vision" id="avis">${boardHTML(L)}</div></div><div class="tools">${["Smaller","Front","Undo","Bigger","Back","Reset"].map(t=>`<button class="btn second" data-t="${t}">${t}</button>`).join("")}</div>`;
+ box.innerHTML=`<header class="sh"><button class="btn second icon glass" data-x="no" aria-label="Cancel">${S("x")}</button><h2>Drag to move, pinch to resize</h2><button class="btn icon ok" data-x="ok" aria-label="Save">${S("check")}</button></header><div class="area"><div class="vision" id="avis">${boardHTML(L)}</div></div><div class="tools">${["Smaller","Front","Undo","2027","Bigger","Back","Reset","PNG"].map(t=>`<button class="btn second" data-t="${t}"${t==="PNG"?' aria-label="Save as PNG"':t==="2027"?' aria-label="Show 2027"':""}>${t}</button>`).join("")}</div>`;
  document.body.append(box);document.documentElement.style.overflow="hidden";const V=$("#avis",box),area=$(".area",box),yr=$(".yr",V);
  const size=()=>{const h=area.clientHeight-8,w=Math.min(area.clientWidth-32,h*100/L.H);V.style.width=w+"px";V.style.height=w*L.H/100+"px"};size();addEventListener("resize",size);
  /* 項目編號 -1 是 2027。每個項目 [左, 上, 寬, 高, 層] */
- const Y=[L.y[0],L.y[1],L.y[2],L.y[2]*100/376,L.y[3]],it=i=>i<0?Y:L.P[i],el=i=>i<0?yr:$(`[data-ph="${i}"]`,V),draw=i=>{const p=it(i),e=el(i);if(e)e.style.cssText=at(p,L.H)},all=()=>[-1,...L.P.keys()];
- let cur=null;const undo=[],snap=()=>{undo.push(JSON.stringify([L.P,Y]));if(undo.length>60)undo.shift();ui()},ui=()=>{$$("[data-t]",box).forEach(b=>b.disabled=b.dataset.t==="Undo"?!undo.length:b.dataset.t==="Reset"?false:cur===null)};
+ const Y=[L.y[0],L.y[1],L.y[2],L.y[2]*100/376,L.y[3]],it=i=>i<0?Y:L.P[i],el=i=>i<0?yr:$(`[data-ph="${i}"]`,V),draw=i=>{const p=it(i),e=el(i);if(e)e.style.cssText=at(p,L.H)},all=()=>L.no?[...L.P.keys()]:[-1,...L.P.keys()];
+ let cur=null;const undo=[],snap=()=>{undo.push(JSON.stringify([L.P,Y,L.no]));if(undo.length>60)undo.shift();ui()},ui=()=>{$$("[data-t]",box).forEach(b=>b.disabled=b.dataset.t==="Undo"?!undo.length:["Reset","2027","PNG"].includes(b.dataset.t)?false:cur===null);yr.hidden=L.no;$("[data-t='2027']",box).setAttribute("aria-pressed",!L.no)};
  const pick=i=>{if(cur!==null)el(cur)?.classList.remove("on");cur=i;if(i!==null)el(i)?.classList.add("on");ui()};
  const keep=p=>{const m=6;p[0]=Math.max(m-p[2],Math.min(100-m,p[0]));p[1]=Math.max(m-p[3],Math.min(L.H-m,p[1]))};
  const scale=(p,w)=>{w=Math.max(8,Math.min(100,w));const k=w/p[2],cx=p[0]+p[2]/2,cy=p[1]+p[3]/2;p[2]=w;p[3]*=k;p[0]=cx-w/2;p[1]=cy-p[3]/2};
@@ -156,9 +166,11 @@ const arrange=()=>{const L=board(),box=document.createElement("div");box.classNa
  box.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close();return}const t=e.target.closest(".ph");if(!t)return;pick(+t.dataset.ph);const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();step(p=>{p[0]+=m[0];p[1]+=m[1]})}else if(e.key==="+"||e.key==="=")step(p=>scale(p,p[2]*1.08));else if(e.key==="-")step(p=>scale(p,p[2]/1.08))};
  const close=()=>{removeEventListener("resize",size);document.documentElement.style.overflow="";box.remove();$("#arrb")?.focus()};
  box.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-x],[data-t]");if(!b)return;const t=b.dataset.t;
-  if(b.dataset.x){if(b.dataset.x==="ok"&&undo.length){const f=a=>a.map(n=>+n.toFixed(2)),old=store.meta.get("board")||null;store.save("meta","board",{j:JSON.stringify({H:+L.H.toFixed(2),p:L.P.map(p=>f([p[0],p[1],p[2],p[4]])),y:f([Y[0],Y[1],Y[2],Y[4]])})});toast("Board saved",()=>store.save("meta","board",old))}close()}
-  else if(t==="Undo"){const o=JSON.parse(undo.pop());L.P=o[0];Y.splice(0,5,...o[1]);all().forEach(draw);if(cur!==null)el(cur)?.classList.add("on");ui()}
-  else if(t==="Reset"){snap();const D=Y27.collage(BOARD,L.R),k=L.H/D.H;D.P.forEach((p,i)=>{L.P[i]=[p[0],p[1]*k,p[2],p[3],p[4]]});Y.splice(0,5,BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],BOARD.yr[2]*100/376,60);all().forEach(draw);pick(null)}
+  if(b.dataset.x){if(b.dataset.x==="ok"&&undo.length){const f=a=>a.map(n=>+n.toFixed(2)),old=store.meta.get("board")||null;store.save("meta","board",{j:JSON.stringify({no:L.no,H:+L.H.toFixed(2),p:L.P.map(p=>f([p[0],p[1],p[2],p[4]])),y:f([Y[0],Y[1],Y[2],Y[4]])})});toast("Board saved",()=>store.save("meta","board",old))}close()}
+  else if(t==="Undo"){const o=JSON.parse(undo.pop());L.P=o[0];Y.splice(0,5,...o[1]);L.no=o[2];if(L.no&&cur===-1)pick(null);all().forEach(draw);if(cur!==null)el(cur)?.classList.add("on");ui()}
+  else if(t==="PNG")savePNG({...L,y:[Y[0],Y[1],Y[2],Y[4]]},b);
+  else if(t==="2027"){snap();L.no=!L.no;pick(L.no?null:-1);if(!L.no)draw(-1),el(-1).classList.add("on")}
+  else if(t==="Reset"){snap();const D=Y27.collage(BOARD,L.R),k=L.H/D.H;D.P.forEach((p,i)=>{L.P[i]=[p[0],p[1]*k,p[2],p[3],p[4]]});Y.splice(0,5,BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],BOARD.yr[2]*100/376,90);L.no=!!BOARD.no;all().forEach(draw);pick(null)}
   else if(cur!==null){if(t==="Front"||t==="Back"){snap();layer(cur,t==="Front"?1:-1)}else step(p=>scale(p,p[2]*(t==="Bigger"?1.08:1/1.08)))}};
  ui();$("[data-x=no]",box).focus()};
 /* 一次可以選很多張：第一張放進點到的那格，其他依序放進空格 */
@@ -172,7 +184,7 @@ const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
- else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
+ else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if("arr"in d)arrange();else if("png"in d)savePNG(board(),b);else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
  else if(d.d&&page==="month")openWeek(d.d);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */

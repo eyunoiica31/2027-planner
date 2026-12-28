@@ -57,7 +57,7 @@ function dotDay(cv,opt){opt=opt||{};const x=cv.getContext("2d"),N=365;let W=0,H=
 const bingoHead=()=>`<svg class="balls" viewBox="0 0 500 100" aria-hidden="true"><defs><radialGradient id="puff" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>${[..."BINGO"].map((c,i)=>`<g class="b${i}"><circle cx="${50+i*100}" cy="50" r="44"/><circle class="pf" cx="${50+i*100}" cy="50" r="44"/><text x="${50+i*100}" y="73" text-anchor="middle">${c}</text></g>`).join("")}</svg>`;
 /* 照片拼貼：r 是每張的高寬比。先算出剛好拼滿的格子，再照 fit [放大, 往左比例, 往上比例, 疊放順序] 放大錯開，互相疊到邊。照片不裁切。over 是貼紙和字卡 [哪張, 左, 上, 寬]。回傳 [左, 上, 寬, 高, 順序]，單位是板寬的 1% */
 const collage=(B,r)=>{const P=[],over=new Set(B.over.map(o=>o[0]));let y0=0;B.cols.forEach(h=>{const S=h.map(c=>c.reduce((a,i)=>a+r[i],0)),H=100/S.reduce((a,s)=>a+1/s,0);let x=0;h.forEach((c,j)=>{const w=H/S[j];let y=y0;c.forEach(i=>{const[s,a,b,z]=B.fit[i],t=w*r[i];P[i]=[x-(s-1)*w*a,y-(s-1)*t*b,w*s,t*s,z];y+=t});x+=w});y0+=H});
- B.over.forEach(([i,x,y,w])=>{P[i]=[x,y*y0/100,w,w*r[i],50]});return{P,H:y0,over}};
+ B.over.forEach(([i,x,y,w])=>{P[i]=[x,y*y0/100,w,w*r[i],80]});return{P,H:y0,over}};
 /* 十二張月份主視覺，會動。art(x,w,h,P,t)：P = {bg,ink,primary,aux,a1,a2,a3,g 底色}，t = 開場後幾秒。底圖要鋪滿整頁的月份寫在 BACK */
 const TAU=Math.PI*2;
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
