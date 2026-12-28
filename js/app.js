@@ -63,8 +63,8 @@ const P={
    $$("[data-on]").forEach(e=>e.setAttribute("aria-pressed",+e.dataset.on===on));f.placeholder=on?"Add for tomorrow":"Add for today";f.setAttribute("aria-label",f.placeholder);if(draft&&!f.value)f.value=draft;
    part("tcount",h.length?`${h.length} done`:"");
    part("blocks",l.length?`<ul class="blks">${l.map(block).join("")}</ul>`:`<p class="empty">${on?"Whatever comes to mind for tomorrow, write it here.":h.length?"All done for today.":"Nothing for today yet."}</p>`)}},
- books:{shell:()=>`<div class="wrap">${scope("books")()}</div><div class="wrap shelves"><header><h1 class="t-display">Twelve books</h1><p id="pages"></p></header><div id="shelf"></div></div>`,
-  fill(){const L=lit(),n=[0];for(let m=1;m<13;m++)n[m]=Y27.bookDays(m).filter(k=>L.has(k)||dayPic(k)).length;const T=n.reduce((a,b)=>a+b);$("#pages").textContent=`${T} ${T===1?"page":"pages"} written`;part("shelf",Y27.shelf(n,nowM()));if(book){$$(".sp").forEach(e=>e.style.animation="none");$(`[data-book="${book.m}"] .sp`).style.visibility="hidden"}book?.refresh()}},
+ books:{shell:()=>`<div class="wrap">${scope("books")()}</div><div class="wrap shelves"><h1 class="vh">Bookshelf</h1><div id="shelf"></div></div>`,
+  fill(){const L=lit(),n=[0];for(let m=1;m<13;m++)n[m]=Y27.bookDays(m).filter(k=>L.has(k)||dayPic(k)).length;part("shelf",Y27.shelf(n));if(book){$$(".sp").forEach(e=>e.style.animation="none");$(`[data-book="${book.m}"] .sp`).style.visibility="hidden"}book?.refresh()}},
  year:{shell:()=>`<div class="wrap"><section class="hero"><h1 class="vh">2027</h1><canvas id="dots" role="img" aria-label="365 dots form 2027, one dot per day"></canvas><footer><p id="yinfo"></p></footer></section>${scope("year")()}</div>
   <div class="wrap" style="padding-top:var(--space-2)"><section class="sec full"><h2 class="vh">Calendar</h2><div id="ycal"></div></section></div>`,
   fill(){const L=lit(),set=new Set([...L].filter(k=>k.startsWith("2027")).map(k=>Math.round((Y27.toT(k)-Y27.toT("2027-01-01"))/864e5))),n=Math.round((Y27.toT(today)-Y27.toT("2027-01-01"))/864e5);
