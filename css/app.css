@@ -53,7 +53,7 @@ dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 .sh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:var(--space-2) 0 var(--space-1);touch-action:none}
 .sh h2{font-size:var(--body);font-weight:600;text-align:center}
-dialog .row{display:grid;gap:var(--space-1);margin-top:var(--space-1)}dialog .step .btn.second{background:var(--bg)}
+dialog .row{display:grid;gap:var(--space-2);margin-top:var(--space-1)}dialog .step .btn.second{background:var(--bg)}
 dialog .is-cat{padding:var(--space-1) 0}dialog #f-s:empty{display:none}dialog .field .input{min-height:56px;padding:var(--space-2)}
 html:has(dialog[open]){overflow:hidden}
 dialog .seg{width:100%}.sh .glass{box-shadow:var(--glass-edge)}

@@ -184,7 +184,7 @@ function openBook(o){
  const spine=()=>{const a=stg.getBoundingClientRect(),f=o.from(),r=f.getBoundingClientRect(),h=f.offsetHeight,w=f.offsetWidth,s=h/H;return{x:r.left+r.width/2-a.left-a.width/2,y:r.top+r.height/2-a.top-a.height/2,z:-W/2*s,rx:0,ry:90,rz:parseFloat(f.style.getPropertyValue("--tl"))||0,s,k:w/(T*s)}};
   /* 書背照架上的大小做，再放大壓進書的厚度，抽出來那一刻才會一模一樣 */
  const fitSpine=()=>{const[w,h]=SPINE[m-1],s=q(".bsi"),Z=H/h;K0=w*Z/T;s.style.cssText=`width:${w}px;height:${h}px;zoom:${Z};transform:scaleX(${1/K0})`};
- const cover=a=>{cva=a;cov.style.transform=`translateZ(${T/2}px) rotateY(${-a}deg)`;fan.style.visibility=a<60?"hidden":"";pgs.style.setProperty("--f",Math.max(0,(a-60)/120).toFixed(3));q(".cf>i").style.opacity=(a/180*.5).toFixed(3);cur.style.setProperty("--sh",(a>2&&a<178?.4*(1-a/180):0).toFixed(3))};
+ const cover=a=>{cva=a;cov.style.transform=`translateZ(${T/2}px) rotateY(${-a}deg)`;fan.style.visibility=a<60?"hidden":"";el.classList.toggle("laid",a>179);pgs.style.setProperty("--f",Math.max(0,(a-60)/120).toFixed(3));q(".cf>i").style.opacity=(a/180*.5).toFixed(3);cur.style.setProperty("--sh",(a>2&&a<178?.4*(1-a/180):0).toFixed(3))};
  /* 闔著時：放手會再轉一下，停在哪就留在哪。要翻開或放回去時，走最近的方向轉回來 */
  let gl=0;const halt=()=>{const on=gl;cancelAnimationFrame(gl);gl=0;return on},near=t=>{halt();pose={...pose,ry:t+(((pose.ry-t+180)%360)+360)%360-180}},tip=v=>Math.max(-88,Math.min(88,v));
  const glide=(vy,vx)=>{halt();if(calm.matches)return;let l=0;const f=t=>{gl=0;if(dead||busy||open)return;const d=l?Math.min(34,t-l):0;l=t;set({...pose,ry:pose.ry+vy*d,rx:tip(pose.rx+vx*d)});const k=Math.exp(-.0021*d);vy*=k;vx*=k;if(Math.hypot(vx,vy)>.012)gl=requestAnimationFrame(f)};gl=requestAnimationFrame(f)};
