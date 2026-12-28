@@ -512,17 +512,17 @@ button.tick::before{content:none}
 .cp .gr .w span{background:var(--mk,var(--q));color:var(--mi,var(--ink))}
 @media(hover:hover){.cp .gr button:hover span{background:var(--mk,var(--q));color:var(--mi,var(--ink))}}.cp .gr button:active span{background:var(--mk,var(--q));color:var(--mi,var(--ink))}
 .c1{--pp:#c63f3e;--ci:#fbf8f1;--mk:#fbf8f1}
-:is(.pg,.dayhero,.todo,.wh).c2{--pp:#4a6b35;--ci:#fff3cf;--mk:#fff3cf;--mi:#33501f}.cp.c2 h3{letter-spacing:0;-webkit-text-stroke:.6px currentColor;font-size:44px}.cp.c3 h3{letter-spacing:0}
+:is(.pg,.dayhero,.todo,.wh,.ym).c2{--pp:#4a6b35;--ci:#fff3cf;--mk:#fff3cf;--mi:#33501f}.cp.c2 h3{letter-spacing:0;-webkit-text-stroke:.6px currentColor;font-size:44px}.cp.c3 h3{letter-spacing:0}
 .c3{--pp:#eac119;--mk:#a92f2f;--mi:#fff}
-:is(.pg,.dayhero,.todo,.wh).c4{--pp:#f7edc4;--ci:#1f4f47;--mk:radial-gradient(circle,#eaa7c7 40%,#9ed6df 62%,transparent 74%);--mi:#1f4f47}.c4 .gr button span{width:44px;height:44px}
-:is(.pg,.dayhero,.todo,.wh).c5{--pp:linear-gradient(172deg,#fbeee6 6%,#f6bfae 26%,#f9dc92 46%,#fbeee0 62%,#c3d8ec 80%,#a9cfa4);--ci:#1d1d1b;--mk:rgb(255 255 255/.72);--mi:#1d1d1b}.pg.c5{background-color:#f8dcc4;background-image:var(--tx),var(--pp)}.cp.c5 h3{letter-spacing:-.02em}
+:is(.pg,.dayhero,.todo,.wh,.ym).c4{--pp:#f7edc4;--ci:#1f4f47;--mk:radial-gradient(circle,#eaa7c7 40%,#9ed6df 62%,transparent 74%);--mi:#1f4f47}.c4 .gr button span{width:44px;height:44px}
+:is(.pg,.dayhero,.todo,.wh,.ym).c5{--pp:linear-gradient(172deg,#fbeee6 6%,#f6bfae 26%,#f9dc92 46%,#fbeee0 62%,#c3d8ec 80%,#a9cfa4);--ci:#1d1d1b;--mk:rgb(255 255 255/.72);--mi:#1d1d1b}.pg.c5{background-color:#f8dcc4;background-image:var(--tx),var(--pp)}.cp.c5 h3{letter-spacing:-.02em}
 .c6{--pp:#f3f0e2;--ci:#1f4a33;--mk:#c63f3e;--mi:#fff}.cp.c6 h3{font-style:italic}.c6 .gr button span{border-radius:0;width:36px;height:36px;clip-path:polygon(34% 0,66% 0,66% 11%,89% 11%,89% 34%,100% 34%,100% 66%,89% 66%,89% 89%,66% 89%,66% 100%,34% 100%,34% 89%,11% 89%,11% 66%,0 66%,0 34%,11% 34%,11% 11%,34% 11%)}
-:is(.pg,.dayhero,.todo,.wh).c7{--pp:#fbfbf9;--mk:radial-gradient(circle,#f9a03a 34%,rgb(249 160 58/.5) 56%,transparent 72%);--mi:#1d1d1b}.cp.c7 h3{letter-spacing:-.055em}.c7 .gr button span{width:44px;height:44px}
-:is(.pg,.dayhero,.todo,.wh).c8{--pp:#2b6ca3;--ci:#fff6e6;--mk:#f3a57c}
+:is(.pg,.dayhero,.todo,.wh,.ym).c7{--pp:#fbfbf9;--mk:radial-gradient(circle,#f9a03a 34%,rgb(249 160 58/.5) 56%,transparent 72%);--mi:#1d1d1b}.cp.c7 h3{letter-spacing:-.055em}.c7 .gr button span{width:44px;height:44px}
+:is(.pg,.dayhero,.todo,.wh,.ym).c8{--pp:linear-gradient(115deg,#d4d8df,#f6f7f8 28%,#b9beca 50%,#eef0f3 72%,#c6cad4);--ci:#23262d;--mk:#b2302e;--mi:#fff}
 .c9{--pp:#a9d6ee;--ci:#2a1210;--mk:#b02f2c;--mi:#fff}.cp.c9 h3{letter-spacing:.02em}.c9 .gr{grid-auto-rows:44px;gap:0}.c9 .gr button{border:1px solid #2a1210;margin:0 -1px -1px 0;padding:0}.c9 .gr button span{width:100%;height:100%;border-radius:0}
-:is(.pg,.dayhero,.todo,.wh).c10{--pp:#fbf8f1}.c10 .gr button span{border-radius:0;clip-path:polygon(8% 6%,88% 0,100% 46%,92% 100%,18% 96%,0 54%)}.c10 .gr button:nth-child(2n) span{rotate:-8deg}.c10 .gr button:nth-child(3n) span{rotate:9deg}
+:is(.pg,.dayhero,.todo,.wh,.ym).c10{--pp:#fbf8f1}.c10 .gr button span{border-radius:0;clip-path:polygon(8% 6%,88% 0,100% 46%,92% 100%,18% 96%,0 54%)}.c10 .gr button:nth-child(2n) span{rotate:-8deg}.c10 .gr button:nth-child(3n) span{rotate:9deg}
 .c11{--pp:#f7f6f2;--mk:#ed773c}.cp.c11 h3{letter-spacing:-.075em}
-:is(.pg,.dayhero,.todo,.wh).c12{--pp:#2c6a50;--ci:#fbf8f1;--mk:#eac119}
+:is(.pg,.dayhero,.todo,.wh,.ym).c12{--pp:#2c6a50;--ci:#fbf8f1;--mk:#eac119}
 @media(max-width:350px){.cp h3{font-size:var(--title)}.cp.c2 h3{font-size:38px}.c4 .gr button span{width:38px;height:38px}}
 /* 封面的紙紋已經印在圖裡 */
 .cf::before{content:none}
@@ -531,11 +531,43 @@ button.tick::before{content:none}
 .cp .gr{flex:0 1 calc(var(--n)*60px);min-height:0;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch}.cp.c9 .gr{flex-basis:calc(var(--n)*44px)}
 .cp .rc-go{flex:none;margin:auto 0 calc(var(--space-2)*-1)}
 /* 封面陳列 */
-.cvs{list-style:none;margin:0 calc(var(--space-2)*-1);padding:var(--space-1) var(--space-2) var(--space-4);display:flex;gap:var(--space-2);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--space-2);scrollbar-width:none}.cvs::-webkit-scrollbar{display:none}
+.cvs{list-style:none;margin:0 calc(var(--space-2)*-1);padding:var(--space-4) var(--space-2) var(--space-4);display:flex;gap:var(--space-2);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--space-2);scrollbar-width:none}.cvs::-webkit-scrollbar{display:none}
 .cvs li{flex:none;scroll-snap-align:start}
 .cvb{position:relative;display:block;width:152px;aspect-ratio:290/420;padding:0;border-radius:2px 8px 8px 2px;overflow:hidden;box-shadow:0 8px 16px rgb(60 40 20/.24);transition:transform .25s}
 .cvb img{display:block;width:100%;height:100%;object-fit:cover}.cvb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.24),rgb(255 255 255/.26) 2.5%,rgb(0 0 0/.14) 5%,transparent 8%)}
 @media(hover:hover){.cvb:hover{transform:translateY(-4px)}}.cvb:active,.cvb.is-active{transform:scale(.97)}
+/* 內頁主題：封面的畫印在紙上，上面再蓋一層紙紋 */
+.pg.th.cp{background-image:var(--pi);background-size:100% 100%}.dp.t5 .gst{margin-right:12px}.pg.th.dp{background-color:#faf6ec;background-image:var(--t-rough),var(--pi);background-size:auto,100% 100%}
+.pg.th.dp:is([data-pp=g],[data-pp=c],[data-pp=k]){background-image:var(--t-crumple),var(--pi);background-size:100% 100%,100% 100%}
+.dp.th header h3{font-family:var(--cf);font-weight:var(--cw);letter-spacing:-.03em}.dp:is(.t2,.t3) header h3{letter-spacing:0;font-size:30px}.dp.t2 header h3{-webkit-text-stroke:.5px currentColor}.dp.t6 header h3{font-style:italic}
+.cp.c6{--ci:#fff6e0}.cp.c5{--mk:rgb(255 255 255/.86)}.cp.c4{--mk:radial-gradient(circle,#eac119 30%,rgb(234 167 199/.9) 56%,transparent 74%)}
+.cp.c5{padding-right:34px}
+/* 年份頁：十二張小書頁，各自是那本書的材質和字體 */
+.yc{gap:var(--space-2)!important}.ym{position:relative;padding:var(--space-2) 14px var(--space-2) 18px!important;gap:var(--space-1);color:var(--ci,var(--ink))!important;background:var(--pi,var(--tx)) 0 0/100% 100%,var(--pp)!important;border-radius:2px 8px 8px 2px!important;box-shadow:0 1px 1px rgb(40 30 20/.16),0 8px 18px -8px rgb(40 30 20/.34)!important}
+.ym:not([style*="--pi"]){background-size:auto,auto!important}
+.ym::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgb(0 0 0/.2),rgb(255 255 255/.2) 4%,rgb(0 0 0/.09) 7%,transparent 11%)}
+.ym>span{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-family:var(--cf);font-weight:var(--cw)!important;font-size:var(--heading)!important;line-height:1!important;white-space:nowrap}.ym.c2>span,.ym.c3>span{font-size:26px!important;letter-spacing:0!important}.ym.c2>span{-webkit-text-stroke:.4px}.ym.c6>span{font-style:italic}
+.ym .dc{flex:none;width:36px;height:38px;margin-right:-4px;overflow:visible}.ym>div{align-content:start}
+.ym i{font-weight:500;font-size:11px!important}.ym i.on{background:var(--mk)!important;color:var(--mi,var(--ink))!important;border-radius:50%;clip-path:none}.ym i.today{box-shadow:0 0 0 1.5px currentColor!important}.ym.c6{--ci:#fff6e0}
+/* 月曆頁下面三個連結：字體和記號跟著當月封面 */
+.rcs{gap:6px}.cp .rcs .rc-go{display:inline-flex;align-items:center;justify-content:center;font-family:var(--cf);font-weight:var(--cw);font-size:14px;line-height:1;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;padding:0 6px}
+.rc-go>span{padding:5px 2px;border-bottom:1.5px solid}
+.cp.c2 .rcs .rc-go{font-size:19px;letter-spacing:0;-webkit-text-stroke:.35px}.c2 .rc-go>span{border-bottom:1px solid;border-radius:0 0 50% 50%/0 0 7px 7px}
+.cp.c3 .rcs .rc-go{font-size:20px;letter-spacing:0}.c3 .rc-go>span{border-bottom:2px solid #a92f2f}
+.c4 .rc-go>span{border:2px solid;border-radius:50%;padding:7px 11px}.cp.c4 .rcs{gap:0}.cp.c4 .rcs .rc-go{font-size:12px;padding:0 3px}
+.cp.c5 .rcs .rc-go{font-size:14px}.c5 .rc-go>span{border:0}.c5 .rc-go:nth-child(2)>span{translate:0 7px}.c5 .rc-go:nth-child(3)>span{translate:0 -4px}
+.cp.c6 .rcs .rc-go{font-style:italic}.c6 .rc-go>span{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='6'%3E%3Cpath d='M1 .8L5.4 5.2M5.4 .8L1 5.2' stroke='%23f0665e' stroke-width='1.5'/%3E%3C/svg%3E") 0 100%/7px 6px repeat-x;padding-bottom:10px}
+.c7 .rc-go>span{border:1px solid #4aa3c4;padding:7px 8px;background:linear-gradient(#4aa3c4,#4aa3c4) 0 0/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 100% 0/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 0 100%/4px 4px,linear-gradient(#4aa3c4,#4aa3c4) 100% 100%/4px 4px;background-repeat:no-repeat}.cp.c7 .rcs{gap:0}.cp.c7 .rcs .rc-go{font-size:13px;padding:0 4px}
+.c8 .rc-go>span{border:0;background:radial-gradient(circle at 50% 0,transparent 2.6px,currentColor 3px 4px,transparent 4.4px) 0 100%/9px 5px repeat-x;padding-bottom:9px}
+.cp.c9 .rcs{gap:0}.cp.c9 .rcs .rc-go{font-size:16px;letter-spacing:.02em;padding:0}.c9 .rc-go>span{border:1px solid;margin-right:-1px;padding:8px 9px;background:#fbf8f1}
+.cp.c10 .rcs .rc-go{font-size:13px;padding:0 3px}.c10 .rc-go>span{border:0;padding:8px 10px;background:#eac119;clip-path:polygon(3% 8%,97% 0,100% 88%,5% 100%)}.c10 .rc-go:nth-child(2)>span{background:#eaa7c7;rotate:-3deg}.c10 .rc-go:nth-child(3)>span{background:#9ed6df;rotate:3deg}
+.cp.c11 .rcs .rc-go{letter-spacing:-.06em}.c11 .rc-go>span{border:0;background:linear-gradient(transparent 58%,#f3a06f 58% 92%,transparent 92%)}
+.c12 .rc-go>span{border-color:#eac119}
+.ym.c6,.cp.c6{--pp:#1d4a33}
+.ym{overflow:hidden}.ym .dc{overflow:hidden}#yinfo{display:flex;gap:var(--space-2)}
+@media(max-width:350px){.ym>span{font-size:16px!important}.ym.c2>span,.ym.c3>span{font-size:21px!important}.ym .dc{width:30px;height:32px;margin-right:-6px}.cp.c2 .rcs .rc-go{font-size:16px}.cp.c3 .rcs .rc-go{font-size:18px}.cp:not(.c2,.c3) .rcs .rc-go{font-size:12px}.c4 .rc-go>span{padding:6px 7px}}
+@media(max-width:350px){.ym i{font-size:10px!important}.cp .rcs{gap:0}.cp.c2 .rcs .rc-go{font-size:14px}.cp.c10 .rcs .rc-go{font-size:11px;padding:0 2px}.c10 .rc-go>span{padding:7px 7px}.cp.c4 .rcs .rc-go{font-size:11px}}
+.ym.c1{--pp:#b53433}
 /* 手鍊 */
 .brace{position:relative;aspect-ratio:1;width:100%;margin:0 auto}
 .brace .chain{position:absolute;inset:16.5%;filter:drop-shadow(0 4px 4px rgb(40 30 20/.22))}
@@ -640,6 +672,8 @@ button.tick::before{content:none}
 .dayhero.c2 h1{font-size:30px;line-height:32px;-webkit-text-stroke:.7px currentColor}.dayhero.c2 h1 small{font-size:var(--body);line-height:24px;-webkit-text-stroke:0}
 .wh h1{font-family:var(--font-head)!important;font-weight:600!important}.wh .lt{--lt:96px}
 @media(max-width:350px){.dayhero .lt{--lt:72px}.wh .lt{--lt:80px}}
+/* 年份頁上面那張：一張厚紙，365 個色紙點 */
+.hero{height:208px!important;background:var(--t-rough),#f8f4ea!important;border-radius:2px 10px 10px 2px!important;box-shadow:0 1px 1px rgb(40 30 20/.14),0 10px 22px -10px rgb(40 30 20/.36)}.hero footer{padding:0 var(--space-2) var(--space-2) var(--space-3)!important}.hero canvas{height:calc(100% - 44px)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}
