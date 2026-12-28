@@ -24,7 +24,9 @@ const LINES=[...Array(5)].flatMap((_,r)=>[[0,1,2,3,4].map(c=>r*5+c),[0,1,2,3,4].
 const put=(id,t)=>{const{id:_,...d}=t;store.save("tasks",id,d)};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const saveGoal=(i,p)=>{const o={...store.goals.get("g"+i),...p};store.save("goals","g"+i,o)};
-let toastT;const toast=(msg,undo)=>{const t=$("#toast");t.innerHTML=`<span></span>${undo?'<button class="btn">Undo</button>':""}`;t.firstChild.textContent=msg;t.hidden=false;if(undo)$("button",t).onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)};
+let toastT;const toast=(msg,undo,label="Undo",ms=6000)=>{const t=$("#toast");t.innerHTML=`<span></span>${undo?`<button class="btn">${label}</button>`:""}`;t.firstChild.textContent=msg;t.hidden=false;if(undo)$("button",t).onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)};
+/* 背景抓好新版了：正在用就不打斷，給一個按鈕自己換 */
+addEventListener("y27new",()=>{const n=setInterval(()=>{if($("dialog[open]"))return;clearInterval(n);toast("New version ready",()=>location.reload(),"Refresh",30000)},800)});
 store.onNote=m=>{const n=$("#note");n.textContent=m;n.hidden=!m};
 /* ---- 小元件 ---- */
 const rel=k=>k===today?"Today":k===addDays(today,1)?"Tomorrow":k===addDays(today,-1)?"Yesterday":DN[dow(k)].slice(0,3)+", "+md(k);
