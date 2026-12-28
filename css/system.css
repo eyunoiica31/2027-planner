@@ -479,7 +479,7 @@ button.tick::before{content:none}
 @media(prefers-reduced-motion:reduce){.ch.fresh{animation:none}}
 /* 首頁和年份：淺色紙上撒彩色紙片 */
 .dayhero{--block:color-mix(in srgb,var(--pal-seashell) 42%,var(--bg));--on:var(--ink);background-image:none!important}
-.hero{background:var(--pal-seashell);color:var(--ink);background-image:none!important}
+.hero{background:var(--pal-seashell)!important;color:var(--ink)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}
