@@ -76,4 +76,4 @@ dialog .row .warn{color:var(--pal-red)}
 
 @media(max-width:899px){.hero canvas{height:calc(100% - 40px)}.hero footer{padding-bottom:12px}.hero br{display:none}}
 :root{--sat:env(safe-area-inset-top,0px)}
-.visb{max-width:480px;margin:var(--space-2) auto 0;display:grid;gap:var(--space-1);text-align:center}
+.visb{max-width:480px;margin:var(--space-2) auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-1);text-align:center}.visb p{grid-column:1/-1}

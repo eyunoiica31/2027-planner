@@ -17,7 +17,7 @@ const list=(s,k)=>all().filter(t=>t.s===s&&t.k===k).sort(byO);
 const open0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k<=today).sort(byO),next0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k>today).sort(byO);
 const did=()=>[...all().filter(t=>t.d),...goals().filter(g=>g.d).map(g=>({goal:g.i,t:g.text,d:g.d,o:0}))].sort(byO);
 const goal=i=>{const g=GOALS[i],o=store.goals.get("g"+i)||{};return{i,big:o.b||g[0],small:o.b||o.l?o.l||"":g[1],text:o.t||g[2],cat:o.c||g[3],m:o.m||g[4],goal:o.g??(g[5]||0),n:o.n||0,d:o.d||""}};
-const ph=v=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(v.p||"")?v.p:/^[\w-]+$/.test(v.a||"")?"/_blob/"+v.a:"";
+const ph=v=>/^data:image\/(?:jpeg|webp);base64,[\w+/=]+$/.test(v.p||"")?v.p:/^[\w-]+$/.test(v.a||"")?"/_blob/"+v.a:"";
 const goals=()=>GOALS.map((_,i)=>goal(i));
 const lit=()=>new Set(did().map(t=>t.d));
 const LINES=[...Array(5)].flatMap((_,r)=>[[0,1,2,3,4].map(c=>r*5+c),[0,1,2,3,4].map(c=>c*5+r)]).concat([[0,6,12,18,24],[4,8,12,16,20]]);
@@ -85,9 +85,8 @@ const P={
  bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-4)"><section class="sec bg"><div><h1 class="t-title">2027 Bingo</h1><div class="stat" id="bstat" style="margin-top:var(--space-2)"></div></div><div class="card-b">${Y27.bingoHead()}<div class="bingo big" id="board"></div></div></section></div>`,
   fill(){const g=goals(),w=LINES.filter(l=>l.every(i=>g[i].d)),win=new Set(w.flat());part("bstat",`<p><span class="count">${g.filter(x=>x.d).length}</span><br><span class="t-caption">of 25 done</span></p><p><span class="count">${w.length}</span><br><span class="t-caption">${w.length===1?"line":"lines"}</span></p>`);
    part("board",g.map(x=>`<button class="sq${x.d?" done":""}${win.has(x.i)?" win":""}" data-goal="${x.i}" aria-label="${esc(x.text)}${x.d?", done":""}"><b>${esc(x.big)}</b><span>${x.goal&&!x.d&&x.n?`${x.n} / ${x.goal}`:esc(x.small)}</span></button>`).join(""))}},
- vision:{shell:()=>seg("vision")+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div><div class="visb"><p class="t-caption">Tap a photo to change it</p><button class="btn second" data-ph="next">Add photos</button></div></div>`,
-  fill(){const V=BOARD.r.map((_,i)=>store.vision.get("v"+i)||{}),L=Y27.collage(BOARD,BOARD.r.map((r,i)=>ph(V[i])&&V[i].r>.2&&V[i].r<5?V[i].r:r)),pc=(n,t)=>(n/t*100).toFixed(3)+"%";$("#vis").style.aspectRatio=`100/${L.H}`;
-   part("vis",L.P.map((p,i)=>{const ok=ph(V[i]),c=L.over.has(i);return c&&!ok?"":`<button class="ph${c?" c":""}" data-ph="${i}" aria-label="Photo ${i+1}, ${ok?"change":"add"}" style="left:${pc(p[0],100)};top:${pc(p[1],L.H)};width:${pc(p[2],100)};height:${pc(p[3],L.H)}">${ok?`<img src="${ok}" alt="">`:""}</button>`}).join("")+`<p class="yr" aria-hidden="true" style="top:${pc(L.mid[0],L.H)};height:${pc(L.mid[1],L.H)}"></p>`)}}
+ vision:{shell:()=>seg("vision")+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div><div class="visb"><p class="t-caption">Tap a photo to change it</p><button class="btn" data-arr id="arrb">Arrange</button><button class="btn second" data-ph="next">Add photos</button></div></div>`,
+  fill(){const L=board(),bg=!!L.own;$("#vis").style.cssText=`aspect-ratio:100/${L.H}${bg?";background:var(--pal-seashell)":""}`;part("vis",boardHTML(L));$("#arrb").hidden=!L.any}}
 };
 /* ---- 換頁 ---- */
 const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
@@ -127,18 +126,51 @@ const editGoal=i=>{const g=goal(i);let n=g.n,d=!!g.d,mon;
  sheet(g.big+" "+g.small,field("Big text, up to 5 letters",'<input class="input" id="f-b" maxlength="5" required>')+field("Label",'<input class="input" id="f-l" maxlength="9">')+field("Full goal",'<textarea class="input" id="f-t" rows="2" maxlength="200" required></textarea>')+'<div id="p-m"></div>'+(g.goal?`<div class="step"><button type="button" class="btn second icon" id="f-dn" aria-label="Minus one">${S("minus")}</button><span class="t-title"><span id="f-n" aria-live="polite">${n}</span> / ${g.goal}</span><button type="button" class="btn second icon" id="f-up" aria-label="Plus one">${I.plus}</button></div>`:"")+`<button type="button" class="swr" id="f-d" role="switch" aria-checked="${d}"><span>Done</span><i></i></button>`,"",()=>{const v=$("#f-t").value.trim();if(!v)return false;const b=$("#f-b").value.trim();if(!b)return false;saveGoal(i,{t:v,b,l:$("#f-l").value.trim(),m:mon.value,n,d:d?g.d||today:""})});
  $("#f-t").value=g.text;$("#f-b").value=g.big;$("#f-l").value=g.small;mon=Y27.picker($("#p-m"),{type:"month",label:"Due",value:g.m});const show=()=>{const b=$("#f-d");b.setAttribute("aria-checked",d);if(g.goal)$("#f-n").textContent=n};$("#f-d").onclick=()=>{d=!d;show()};if(g.goal){$("#f-dn").onclick=()=>{n=Math.max(0,n-1);if(n<g.goal)d=false;show()};$("#f-up").onclick=()=>{n++;if(n>=g.goal)d=true;show()}}};
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise((r,x)=>c.toBlob(o=>o?r(Object.assign(o,{ratio:+(c.height/c.width).toFixed(3)})):x(Error("blob")),"image/jpeg",.86))};
+/* Vision 板子：自己排過就用自己的位置，不然用預設排法。單位是板寬的 1% */
+const shipped=i=>window.Y27_APP?"":`photos/${i}.webp`,pic=i=>{const v=store.vision.get("v"+i)||{};return ph(v)||(v.off?"":shipped(i))};
+const board=()=>{const R=BOARD.r.map((r,i)=>{const v=store.vision.get("v"+i)||{};return ph(v)&&v.r>.2&&v.r<5?v.r:r}),L=Y27.collage(BOARD,R),ok=BOARD.r.map((_,i)=>pic(i));let own=null;
+ try{const o=JSON.parse((store.meta.get("board")||{}).j||"null"),n=a=>a.every(Number.isFinite);if(o&&o.p.length===R.length&&o.p.every(n)&&n(o.y))own=o}catch{}
+ const y=own?own.y:[BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],60];
+ return{H:own?own.H:L.H,own,any:ok.some(Boolean),ok,R,over:L.over,y:[...y],P:(own?own.p.map(([x,y,w,z],i)=>[x,y,w,w*R[i],z]):L.P.map(p=>[...p]))}};
+const pc=(n,t)=>(n/t*100).toFixed(3)+"%",at=(p,H)=>`left:${pc(p[0],100)};top:${pc(p[1],H)};width:${pc(p[2],100)};height:${pc(p[3],H)};z-index:${p[4]}`;
+const boardHTML=L=>L.P.map((p,i)=>{const ok=L.ok[i],c=L.over.has(i);return(c||L.own)&&!ok?"":`<button class="ph${c?" c":""}" data-ph="${i}" aria-label="Photo ${i+1}, ${ok?"change":"add"}" style="${at(p,L.H)}">${ok?`<img src="${ok}" alt="" draggable="false">`:""}</button>`}).join("")+`<p class="yr" aria-hidden="true" style="left:${L.y[0]}%;top:${pc(L.y[1],L.H)};width:${L.y[2]}%;z-index:${L.y[3]}"></p>`;
+const arrange=()=>{const L=board(),box=document.createElement("div");box.className="arr";box.setAttribute("role","dialog");box.setAttribute("aria-label","Arrange photos");
+ box.innerHTML=`<header class="sh"><button class="btn second icon glass" data-x="no" aria-label="Cancel">${S("x")}</button><h2>Drag to move, pinch to resize</h2><button class="btn icon ok" data-x="ok" aria-label="Save">${S("check")}</button></header><div class="area"><div class="vision" id="avis">${boardHTML(L)}</div></div><div class="tools">${["Smaller","Bigger","Front","Back","Undo"].map(t=>`<button class="btn second" data-t="${t}">${t}</button>`).join("")}</div>`;
+ document.body.append(box);document.documentElement.style.overflow="hidden";const V=$("#avis",box),area=$(".area",box),yr=$(".yr",V);
+ const size=()=>{const h=area.clientHeight-8,w=Math.min(area.clientWidth-32,h*100/L.H);V.style.width=w+"px";V.style.height=w*L.H/100+"px"};size();addEventListener("resize",size);
+ /* 項目編號 -1 是 2027。每個項目 [左, 上, 寬, 高, 層] */
+ const Y=[L.y[0],L.y[1],L.y[2],L.y[2]*100/376,L.y[3]],it=i=>i<0?Y:L.P[i],el=i=>i<0?yr:$(`[data-ph="${i}"]`,V),draw=i=>{const p=it(i),e=el(i);if(e)e.style.cssText=at(p,L.H)},all=()=>[-1,...L.P.keys()];
+ let cur=null;const undo=[],snap=()=>{undo.push(JSON.stringify([L.P,Y]));if(undo.length>60)undo.shift();ui()},ui=()=>{$$("[data-t]",box).forEach(b=>b.disabled=b.dataset.t==="Undo"?!undo.length:cur===null)};
+ const pick=i=>{if(cur!==null)el(cur)?.classList.remove("on");cur=i;if(i!==null)el(i)?.classList.add("on");ui()};
+ const keep=p=>{const m=6;p[0]=Math.max(m-p[2],Math.min(100-m,p[0]));p[1]=Math.max(m-p[3],Math.min(L.H-m,p[1]))};
+ const scale=(p,w)=>{w=Math.max(8,Math.min(100,w));const k=w/p[2],cx=p[0]+p[2]/2,cy=p[1]+p[3]/2;p[2]=w;p[3]*=k;p[0]=cx-w/2;p[1]=cy-p[3]/2};
+ const layer=(i,d)=>{const o=all().sort((a,b)=>it(a)[4]-it(b)[4]).filter(k=>k!==i);d>0?o.push(i):o.unshift(i);o.forEach((k,z)=>{it(k)[4]=z+1;draw(k)})};
+ const pts=new Map();let g=null;const start=()=>{const a=[...pts.values()],p=it(cur);g={p:[...p],x:a.reduce((s,q)=>s+q.x,0)/a.length,y:a.reduce((s,q)=>s+q.y,0)/a.length,d:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0,moved:g?.moved}};
+ area.onpointerdown=e=>{e.preventDefault();if(pts.size>1)return;if(!pts.size){const t=e.target.closest(".ph,.yr");if(!t){pick(null);return}pick(t===yr?-1:+t.dataset.ph);g=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{area.setPointerCapture(e.pointerId)}catch{}start()};
+ area.onpointermove=e=>{if(!pts.has(e.pointerId)||cur===null)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],u=V.clientWidth/100,x=a.reduce((s,q)=>s+q.x,0)/a.length,y=a.reduce((s,q)=>s+q.y,0)/a.length;
+  if(!g.moved){if(a.length<2&&Math.hypot(x-g.x,y-g.y)<4)return;snap();g.moved=1}
+  const p=it(cur);p.splice(0,4,...g.p.slice(0,4));if(g.d&&a.length>1)scale(p,g.p[2]*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g.d);p[0]+=(x-g.x)/u;p[1]+=(y-g.y)/u;keep(p);draw(cur);el(cur).classList.add("on")};
+ area.onpointerup=area.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)start();else g=null};
+ const step=f=>{snap();const p=it(cur);f(p);keep(p);draw(cur)};
+ box.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close();return}const t=e.target.closest(".ph");if(!t)return;pick(+t.dataset.ph);const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();step(p=>{p[0]+=m[0];p[1]+=m[1]})}else if(e.key==="+"||e.key==="=")step(p=>scale(p,p[2]*1.08));else if(e.key==="-")step(p=>scale(p,p[2]/1.08))};
+ const close=()=>{removeEventListener("resize",size);document.documentElement.style.overflow="";box.remove();$("#arrb")?.focus()};
+ box.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-x],[data-t]");if(!b)return;const t=b.dataset.t;
+  if(b.dataset.x){if(b.dataset.x==="ok"&&undo.length){const f=a=>a.map(n=>+n.toFixed(2)),old=store.meta.get("board")||null;store.save("meta","board",{j:JSON.stringify({H:+L.H.toFixed(2),p:L.P.map(p=>f([p[0],p[1],p[2],p[4]])),y:f([Y[0],Y[1],Y[2],Y[4]])})});toast("Board saved",()=>store.save("meta","board",old))}close()}
+  else if(t==="Undo"){const o=JSON.parse(undo.pop());L.P=o[0];Y.splice(0,5,...o[1]);all().forEach(draw);if(cur!==null)el(cur)?.classList.add("on");ui()}
+  else if(cur!==null){if(t==="Front"||t==="Back"){snap();layer(cur,t==="Front"?1:-1)}else step(p=>scale(p,p[2]*(t==="Bigger"?1.08:1/1.08)))}};
+ ui();$("[data-x=no]",box).focus()};
 /* 一次可以選很多張：第一張放進點到的那格，其他依序放進空格 */
-const editPhoto=i=>{const next=i<0;if(next)i=Math.max(0,BOARD.r.findIndex((_,k)=>!ph(store.vision.get("v"+k)||{})));const id="v"+i,v=store.vision.get(id)||{},has=ph(v)&&!next;
+const editPhoto=i=>{const next=i<0;if(next)i=Math.max(0,BOARD.r.findIndex((_,k)=>!pic(k)));const id="v"+i,v=store.vision.get(id)||{},has=pic(i)&&!next;
  sheet(has?"Change photo":"Add photos",'<div><label class="btn second filebtn"><input class="vh" id="f-f" type="file" accept="image/*" multiple>Choose photos</label></div><p class="t-caption" id="f-s" role="status">Pick one, or several to fill the empty spots.</p>',has?'<button type="button" class="btn quiet" id="f-del">Remove photo</button>':"",()=>{const fs=[...$("#f-f").files];if(!fs.length)return;
-  const s=$("#f-s"),b=$(".ok",dlg),free=BOARD.r.map((_,k)=>k).filter(k=>k!==i&&!ph(store.vision.get("v"+k)||{})),to=[i,...free];b.disabled=true;(async()=>{let bad=0,n=0;const a=window.Y27_APP?null:await claude.use("assets").catch(()=>null);
+  const s=$("#f-s"),b=$(".ok",dlg),free=BOARD.r.map((_,k)=>k).filter(k=>k!==i&&!pic(k)),to=[i,...free];b.disabled=true;(async()=>{let bad=0,n=0;const a=window.Y27_APP?null:await claude.use("assets").catch(()=>null);
    for(const f of fs.slice(0,to.length)){s.textContent=`Adding ${n+bad+1} of ${Math.min(fs.length,to.length)}`;try{const o=await shrink(f),d=window.Y27_APP?{p:await new Promise((r,x)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=x;q.readAsDataURL(o)})}:{a:(await a.upload(o)).id};store.save("vision","v"+to[n],{...d,r:o.ratio});n++}catch{bad++}}
    if(bad){s.textContent=window.Y27_APP?`Couldn’t read ${bad} photo${bad>1?"s":""}. Try a JPG or PNG.`:`${bad} photo${bad>1?"s":""} didn’t upload. Use a JPG or PNG, open this page on claude.ai, and try again.`;b.disabled=false;$("#f-f")&&($("#f-f").value="")}else if(s.isConnected)dlg.close()})();return false});
- $("#f-f").onchange=e=>{const n=e.target.files.length;$("#f-s").textContent=n?`${n} photo${n>1?"s":""} chosen. Tap the check to add.`:""};if(has)$("#f-del").onclick=()=>{store.save("vision",id,{});dlg.close();toast("Photo removed",()=>store.save("vision",id,v))}};
+ $("#f-f").onchange=e=>{const n=e.target.files.length;$("#f-s").textContent=n?`${n} photo${n>1?"s":""} chosen. Tap the check to add.`:""};if(has)$("#f-del").onclick=()=>{store.save("vision",id,{off:1});dlg.close();toast("Photo removed",()=>store.save("vision",id,v))}};
 const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o=c.filter(t=>!t.d);o.forEach(t=>put(t.id,{...t,k:t.s==="m"?"2027-"+pad(month+1):addDays(t.k,7)}));toast(`${goalsN(o.length)} moved to next ${s==="m"?"month":"week"}`,()=>o.forEach(t=>put(t.id,t)))};
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
- else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
+ else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
  else if(d.d&&page==="month")openWeek(d.d);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */
