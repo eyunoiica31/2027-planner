@@ -69,7 +69,6 @@ dialog .row .warn{color:var(--pal-red)}
 
 .hero canvas{height:calc(100% - 40px)}.hero footer{padding-bottom:12px}.hero br{display:none}
 :root{--sat:env(safe-area-inset-top,0px)}
-.segx{display:flex;gap:var(--space-1);align-items:center}.segx .seg{flex:1}
 
 /* 這台裝置還沒有照片 */
 #vis[hidden],.vnone[hidden],.vpic[hidden]{display:none}.vpic{display:block;width:100%;max-width:480px;height:auto;margin-inline:auto;border-radius:var(--radius)}.vnone{max-width:480px;margin:var(--space-2) auto 0;padding:var(--space-4) var(--space-3);border-radius:var(--radius);background:var(--pal-seashell);display:grid;gap:var(--space-2);text-align:center}.vnone p{color:var(--ink)}
@@ -79,7 +78,7 @@ dialog .row .warn{color:var(--pal-red)}
 @media(min-width:520px){
  html,html:has(body.poster){background:var(--pal-seashell);--side:calc(50% - 215px)}
  body,body.poster{position:relative;width:430px;min-height:100dvh;box-sizing:border-box;margin-inline:auto}
- #nav,.arr,.rdr{left:var(--side);right:var(--side)}
+ #nav,.rdr{left:var(--side);right:var(--side)}
  #toast{left:calc(var(--side) + var(--space-2));right:calc(var(--side) + var(--space-2))}
  dialog{width:430px;max-width:430px;margin-inline:auto}
 }

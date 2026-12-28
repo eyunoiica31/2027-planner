@@ -87,19 +87,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 @media(hover:hover){.vision .ph:hover img{opacity:.85}}
 /* 2027 用圓、直線和斜線組成，是向量圖不是字體。沒有底，直接疊在照片上 */
 .vision .yr{position:absolute;aspect-ratio:376/100;margin:0;padding:0;border:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 376 100'%3E%3Cg fill='none' stroke='%23eae4da' stroke-width='26'%3E%3Cpath d='M13 42V40A27 27 0 1 1 59.1 59.1L22 96.2M4 87H82'/%3E%3Ccircle cx='143' cy='50' r='37'/%3E%3Cpath d='M217 42V40A27 27 0 1 1 263.1 59.1L226 96.2M208 87H286'/%3E%3C/g%3E%3Cpath fill='%23eae4da' d='M294 0h82v20l-38 80h-30l35-74h-49z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-/* 自己排：整張板子放進一個畫面，拖曳移動、兩指縮放 */
-.arr{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-.arr .sh{padding:var(--space-1) var(--space-2);max-width:480px;width:100%;margin:auto;position:static}
-.arr .area{display:grid;place-items:center;overflow:hidden;min-height:0;touch-action:none}
-.arr .vision{overflow:visible;border-radius:0;max-width:none;background:var(--pal-seashell);touch-action:none}
-.arr .vision::after{content:"";position:absolute;inset:0;z-index:999;pointer-events:none;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--bg) 78%,transparent)}
-.arr .vision .ph{cursor:grab;touch-action:none;transition:none}.arr .vision .ph img{pointer-events:none;-webkit-touch-callout:none;opacity:1;transition:none}
-.arr .vision .yr{pointer-events:auto;cursor:grab;touch-action:none}
-.arr .vision .on{outline:3px solid var(--ink);outline-offset:0;box-shadow:0 0 0 5px #fff}
 .vision .yr[hidden]{display:none}
-.arr .tools .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.arr .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-1);padding:var(--space-1) var(--space-2) var(--space-2);max-width:480px;width:100%;margin:auto}
-.arr .tools .btn{padding:0;min-width:0;font-size:var(--caption);min-height:48px}
 /* 月份主視覺 */
 .cover{display:block;width:100%;height:128px;border-radius:var(--radius)}
 
