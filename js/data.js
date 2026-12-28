@@ -11,20 +11,26 @@ const idb=()=>new Promise((r,x)=>{const q=indexedDB.open(LS,1);q.onupgradeneeded
 const kv=async(m,f)=>{const d=await idb();return new Promise((r,x)=>{const t=d.transaction("kv",m),q=f(t.objectStore("kv"));t.oncomplete=()=>{d.close();r(q.result)};t.onerror=t.onabort=()=>{d.close();x(t.error)}})};
 /* iPhone 的 app 從背景回來時，資料庫偶爾會一時打不開，所以讀寫都多試幾次 */
 const again=async f=>{for(let n=0;;n++)try{return await f()}catch(e){if(n>=4)throw e;await new Promise(r=>setTimeout(r,200*2**n))}};
+/* 第二道保險，只在手機網站用：一按下去就先同步記一筆（wait），真的存好才劃掉；另外留一份文字副本（copy），資料庫整個空掉時拿來補。照片太大，不進副本 */
+const ls=(k,v)=>{if(!window.Y27_APP)return null;try{if(v===undefined)return JSON.parse(localStorage.getItem(LS+k));localStorage.setItem(LS+k,JSON.stringify(v))}catch{}return null};
+const wait=(p,data,del)=>{if(!window.Y27_APP||data?.p?.length>2e5)return;const w=ls("-wait")||{};if(del)delete w[p];else w[p]={d:data||null};ls("-wait",w)};
+const copy=()=>ls("-copy",{at:Date.now(),...Object.fromEntries(NAMES.map(n=>[n,[...store[n]].filter(e=>!e[1].p)]))});
+store.savedAt=()=>ls("-copy")?.at||0;
 /* 只改這一筆：先讀出裝置上現有的，改完再放回去。就算畫面上的資料是舊的或沒讀到，也不會蓋掉其他紀錄 */
-const local=async(col,id,data)=>{try{await again(()=>kv("readwrite",s=>{const q=s.get(col);q.onsuccess=()=>{const m=new Map(q.result||[]);data?m.set(id,data):m.delete(id);s.put([...m],col)};return q}));if(pending.size<2)store.onNote("")}catch{store.onNote("That change didn’t save. Close the app, open it again and retry.")}};
+const local=async(col,id,data)=>{try{await again(()=>kv("readwrite",s=>{const q=s.get(col);q.onsuccess=()=>{const m=new Map(q.result||[]);data?m.set(id,data):m.delete(id);s.put([...m],col)};return q}));if(pending.get(col+"/"+id)?.data===data){wait(col+"/"+id,null,true);copy()}if(pending.size<2)store.onNote("")}catch{store.onNote("That change didn’t save. Close the app, open it again and retry.")}};
 /* 從裝置讀進畫面；還沒存完的那幾筆以畫面為準 */
 const pull=async()=>{const got=[];for(const n of NAMES)got.push(await again(()=>kv("readonly",s=>s.get(n)))||[]);NAMES.forEach((n,i)=>{const m=new Map(got[i]);for(const[p,t]of pending){const[c,...r]=p.split("/"),id=r.join("/");if(c===n)t.data?m.set(id,t.data):m.delete(id)}store[n]=m})};
 /* 備份：整包讀出或寫入 */
 store.dump=()=>({app:LS,v:1,...Object.fromEntries(NAMES.map(n=>[n,[...store[n]]]))});
 store.load=o=>{if(!o||o.app!==LS||!NAMES.every(n=>Array.isArray(o[n])&&o[n].every(e=>Array.isArray(e)&&typeof e[0]==="string"&&/^[\w-]+$/.test(e[0])&&e[1]&&typeof e[1]==="object")))throw Error("format");NAMES.forEach(n=>o[n].forEach(([k,v])=>{const e=store[n].get(k);store.save(n,k,n==="vision"&&!v.p&&!v.a&&e&&(e.p||e.a)?e:v)}))};
 /* data 為 null 代表刪除 */
-store.save=(col,id,data)=>{const p=col+"/"+id;if(data)store[col].set(id,data);else store[col].delete(id);const tag={data};pending.set(p,tag);store.onChange();
+store.save=(col,id,data)=>{const p=col+"/"+id;if(data)store[col].set(id,data);else store[col].delete(id);const tag={data};pending.set(p,tag);wait(p,data);store.onChange();
  chain[p]=(chain[p]||Promise.resolve()).then(()=>ready).then(async()=>{if(pending.get(p)!==tag)return;if(!db){await local(col,id,tag.data);if(pending.get(p)===tag)pending.delete(p);return}
   for(let n=0;;n++)try{data?await db.doc(p).set(data):await db.doc(p).delete();if(pending.get(p)===tag)pending.delete(p);store.onNote("");return}catch(e){if(n>=2){store.onNote("Your last change didn’t save. Check your connection and try again, or reload.");return}await new Promise(r=>setTimeout(r,800*2**n))}})};
 (async()=>{const slow=setTimeout(()=>store.onNote("Still connecting. Changes will save once you’re online."),10000);
  try{db=window.claude&&claude.use?await claude.use("db"):null}catch{db=null}
- if(!db){clearTimeout(slow);let bad=false;try{await pull()}catch{bad=true}store.mode="local";if(bad)store.onNote("Couldn’t read your saved data. It’s still on this device. Close the app and open it again.");else if(!window.Y27_APP)store.onNote("Saved only in this browser for now.");open();store.onChange();
+ if(!db){clearTimeout(slow);let bad=false;try{await pull()}catch{bad=true}
+  const old=ls("-copy"),w=ls("-wait")||{},lost=!bad&&old&&NAMES.every(n=>!store[n].size)?old:null;store.mode="local";if(bad)store.onNote("Couldn’t read your saved data. It’s still on this device. Close the app and open it again.");else if(!window.Y27_APP)store.onNote("Saved only in this browser for now.");open();if(!bad&&!old&&NAMES.some(n=>store[n].size))copy();if(lost)NAMES.forEach(n=>(lost[n]||[]).forEach(([k,v])=>store.save(n,k,v)));Object.entries(w).forEach(([p,x])=>{const i=p.indexOf("/");if(!pending.has(p)||lost)store.save(p.slice(0,i),p.slice(i+1),x.d)});store.onChange();
   /* 回到前景時重讀一次，另一個視窗改過的也會跟上 */
   document.addEventListener("visibilitychange",async()=>{if(document.hidden||pending.size)return;const f=JSON.stringify(NAMES.map(n=>[...store[n]]));try{await pull();if(bad){bad=false;store.onNote("")}if(JSON.stringify(NAMES.map(n=>[...store[n]]))!==f)store.onChange()}catch{}});return}
  store.mode="db";open();let left=NAMES.length;
