@@ -37,15 +37,8 @@ dialog .step{justify-content:space-between;border-radius:var(--radius);backgroun
 #toast{position:fixed;left:var(--space-2);right:var(--space-2);width:fit-content;margin-inline:auto;font-size:var(--caption);line-height:1.5;bottom:calc(108px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:var(--space-1);color:var(--ink);font-weight:500;padding:0 var(--space-2);min-height:44px}
 #toast .btn{background:none;color:var(--primary);}
 #note{background:var(--ink);color:var(--bg);padding:var(--space-1) var(--space-2);font-size:var(--caption)}
-@media(min-width:900px){
- body{padding-bottom:0}
- #nav{position:sticky;top:0;bottom:auto;padding:var(--space-2) var(--space-4)}
- .wrap{padding:0 var(--space-4)}.bar{padding:var(--space-2) var(--space-4)}
- .edge{padding-top:var(--space-4)}.hero{margin-top:var(--space-4)}.wh{height:auto;margin-top:var(--space-4)}
- .goalcols{grid-template-columns:repeat(2,minmax(0,1fr))}.goals button{min-height:64px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
- #toast{left:auto;right:var(--space-4);bottom:var(--space-4);margin:0}
-}
-@media(min-width:1500px){.wrap,.bar{max-width:1504px;margin-inline:auto}}
+
+
 #mvw,#mvm{padding-inline:var(--space-1);margin-left:calc(-1*var(--space-1))}
 .hero,dialog{border-radius:var(--radius)}#toast{border-radius:999px;--glass:color-mix(in srgb,var(--bg) 84%,transparent)}
 .filebtn{cursor:pointer}.filebtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
@@ -53,9 +46,9 @@ dialog .step{justify-content:space-between;border-radius:var(--radius);backgroun
 textarea.input{resize:none;field-sizing:content}
 
 /* 手機的表單照 iOS 的 sheet：從底部升起、上方有把手 */
-@media(max-width:899px){dialog{width:100%;max-width:none;margin:auto 0 0;max-height:calc(100dvh - 48px);border-radius:var(--radius) var(--radius) 0 0;padding-bottom:max(var(--space-3),env(safe-area-inset-bottom))}
+dialog{width:100%;max-width:none;margin:auto 0 0;max-height:calc(100dvh - 48px);border-radius:var(--radius) var(--radius) 0 0;padding-bottom:max(var(--space-3),env(safe-area-inset-bottom))}
 dialog::before{content:"";display:block;width:36px;height:5px;border-radius:999px;background:var(--line);margin:var(--space-1) auto 0}
-dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.2,1)}}
+dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 .sh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:var(--space-2) 0 var(--space-1);touch-action:none}
@@ -70,15 +63,23 @@ dialog .seg{width:100%}.sh .glass{box-shadow:var(--glass-edge)}
 #toast:has(.btn){padding-right:4px}#toast .btn{padding:0 12px;min-height:44px;font-size:var(--caption)}
 .stack{align-content:start}
 dialog .row .warn{color:var(--pal-red)}
-.edge+.daily{padding-top:var(--space-2)}.daily{display:grid;gap:var(--space-1)}.daily>*{min-width:0}.daily .add.big{margin:0}.daily .empty{padding:var(--space-3) var(--space-1)}
-.wgoal{padding-top:var(--space-4)}.stack .add.big{margin:0}.wgoal .sec{padding-bottom:var(--space-4)}#mgoals .goals{margin-top:var(--space-1)}
-@media(min-width:900px){.edge+.daily{padding-top:var(--space-3)}.daily{grid-template-columns:240px minmax(0,1fr);gap:var(--space-2)}.daily .seg{width:auto}.daily #blocks,.daily .vh{grid-column:1/-1}}
+.edge+.daily{padding-top:var(--space-2)}.daily{display:grid;gap:var(--space-2)}.daily>*{min-width:0}.daily .add.big{margin:0}.daily .empty{padding:var(--space-3) var(--space-1)}
+.wgoal{padding-top:var(--space-4)}.stack .add.big{margin:0}.wgoal .sec{padding-bottom:var(--space-4)}#mgoals .goals{margin-top:var(--space-2)}.mgoal,.wgoal .stack{gap:var(--space-2)}
 
-@media(max-width:899px){.hero canvas{height:calc(100% - 40px)}.hero footer{padding-bottom:12px}.hero br{display:none}}
+
+.hero canvas{height:calc(100% - 40px)}.hero footer{padding-bottom:12px}.hero br{display:none}
 :root{--sat:env(safe-area-inset-top,0px)}
-.segx{display:flex;gap:var(--space-1);align-items:center}.segx .seg{flex:1}@media(min-width:900px){.segx .seg{flex:none}}
+.segx{display:flex;gap:var(--space-1);align-items:center}.segx .seg{flex:1}
 
 /* 這台裝置還沒有照片 */
 #vis[hidden],.vnone[hidden],.vpic[hidden]{display:none}.vpic{display:block;width:100%;max-width:480px;height:auto;margin-inline:auto;border-radius:var(--radius)}.vnone{max-width:480px;margin:var(--space-2) auto 0;padding:var(--space-4) var(--space-3);border-radius:var(--radius);background:var(--pal-seashell);display:grid;gap:var(--space-2);text-align:center}.vnone p{color:var(--ink)}
 .vnone .btn.second{background:var(--bg)}
 #gnone{margin-bottom:var(--space-4)}#gnone .input[hidden],#bsec[hidden]{display:none}#gnone .input{background:var(--bg)}
+/* 電腦也是手機大小：430px 一欄置中，固定在畫面上的東西跟著這一欄 */
+@media(min-width:520px){
+ html,html:has(body.poster){background:var(--pal-seashell);--side:calc(50% - 215px)}
+ body,body.poster{position:relative;width:430px;min-height:100dvh;box-sizing:border-box;margin-inline:auto}
+ #nav,.arr{left:var(--side);right:var(--side)}
+ #toast{left:calc(var(--side) + var(--space-2));right:calc(var(--side) + var(--space-2))}
+ dialog{width:430px;max-width:430px;margin-inline:auto}
+}

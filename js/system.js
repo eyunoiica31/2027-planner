@@ -161,7 +161,7 @@ function monthCover(cv,opt){const back=(x,s)=>{const P=palOf(opt.m);fill(x,s.w,s
  const label=()=>cv.setAttribute("aria-label",MONTHS[opt.m-1].en+" artwork");cv.setAttribute("role","img");label();const p=player(cv,()=>({w:cv.clientWidth,h:cv.clientHeight,m:opt.m}),back);cv.addEventListener("click",()=>p.play());return{update(o){Object.assign(opt,o);label();p.prep();p.play()},play:p.play}}
 /* 整頁海報：cv 是鋪滿整頁的底，會動的圖另外一張疊在上面（電腦在左半邊）。opt: m、top 圖的高度、y 上緣留白 */
 function monthPoster(cv,opt){const art=document.createElement("canvas");art.className="art";art.setAttribute("aria-hidden","true");cv.after(art);
- const S=()=>{const w=cv.clientWidth,wide=innerWidth>=900;return{w:wide?w*.48:w,h:wide?Math.min(cv.clientHeight,innerHeight):opt.top,m:opt.m,y:wide?96:opt.y||0}};
+ const S=()=>{const w=cv.clientWidth,wide=w>=760;return{w:wide?w*.48:w,h:wide?Math.min(cv.clientHeight,innerHeight):opt.top,m:opt.m,y:wide?96:opt.y||0}};
  const back=(x,w,h)=>{const P=palOf(opt.m),s=S();fill(x,w,h,P.g);if(BACK[opt.m])BACK[opt.m](x,w,h,P,s.h,s.w)};
  const size=()=>{const s=S();art.style.width=s.w+"px";art.style.height=s.h+"px";return s};
  const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const x=setup(cv,w,h);back(x,w,h);grainOn(x,w,h)};

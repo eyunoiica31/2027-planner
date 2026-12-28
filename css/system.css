@@ -4,7 +4,7 @@
 :root{--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-6:48px;--space-8:64px;--space-12:96px;--radius:16px;--shadow:0 16px 48px rgba(20, 20, 20, 0.16);--font-sans:"Y27 Sans", "Noto Sans TC", "Taipei Sans TC Beta", "PingFang TC", sans-serif}
 :root{--burst:polygon(100.0% 50.0%,91.5% 56.6%,97.6% 65.5%,87.4% 69.1%,90.5% 79.4%,79.7% 79.7%,79.4% 90.5%,69.1% 87.4%,65.5% 97.6%,56.6% 91.5%,50.0% 100.0%,43.4% 91.5%,34.5% 97.6%,30.9% 87.4%,20.6% 90.5%,20.3% 79.7%,9.5% 79.4%,12.6% 69.1%,2.4% 65.5%,8.5% 56.6%,0.0% 50.0%,8.5% 43.4%,2.4% 34.5%,12.6% 30.9%,9.5% 20.6%,20.3% 20.3%,20.6% 9.5%,30.9% 12.6%,34.5% 2.4%,43.4% 8.5%,50.0% 0.0%,56.6% 8.5%,65.5% 2.4%,69.1% 12.6%,79.4% 9.5%,79.7% 20.3%,90.5% 20.6%,87.4% 30.9%,97.6% 34.5%,91.5% 43.4%)}
 :root{--display:28px;--title:20px;--heading:17px;--body:15px;--caption:12px}
-@media(min-width:900px){:root{--display:56px;--title:24px}}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--body)/1.5 var(--font-sans);font-synthesis:none;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
@@ -69,7 +69,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .sq:nth-child(5n){border-right:0}.sq:nth-child(n+21){border-bottom:0}
 .sq b{font-weight:600;letter-spacing:-.02em;font-size:var(--heading);line-height:1.2;white-space:nowrap}
 .sq span{font-size:var(--caption);line-height:1.4;color:var(--ink-2);white-space:nowrap}
-@media(min-width:900px){.bingo.big .sq b{font-size:var(--title)}}
+
 @media(hover:hover){.sq:hover{background:var(--aux)}.sq:hover span{color:var(--ink)}}.sq.is-hover{background:var(--aux)}.sq.is-hover span{color:var(--ink)}
 .sq:active,.sq.is-active{background:var(--ink);color:var(--bg)}.sq:active span,.sq.is-active span{color:var(--bg)}
 .sq.done{background:var(--primary);color:var(--bg);border-color:var(--bg)}.sq.done span{color:var(--bg)}
@@ -102,7 +102,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .arr .tools .btn{padding:0;min-width:0;font-size:var(--caption);min-height:48px}
 /* 月份主視覺 */
 .cover{display:block;width:100%;height:128px;border-radius:var(--radius)}
-@media(min-width:900px){.cover{height:240px}}
+
 /* ---- 月曆：一週一列，事項用分類顏色的色塊直接寫出來 ---- */
 .mc{padding-top:var(--space-2)}
 .mc-h{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:var(--caption);font-weight:500;text-align:center;padding-bottom:4px}
@@ -125,7 +125,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .ev.done b{text-decoration:line-through;text-decoration-thickness:1px}
 .ev.from{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.ev.to{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
 .more{font-size:var(--caption);line-height:24px;text-align:center;color:var(--ink-2)}
-@media(min-width:900px){.mc-h{text-align:left}.mc-h span{padding-left:var(--space-1)}.wk{grid-template-rows:20px 48px repeat(var(--rows),28px) var(--space-2)}.mc .d{justify-content:flex-start}.mc .d i{font-size:var(--title);height:48px}.ev{line-height:28px;padding:0 var(--space-1);margin:0 2px}.ev.tall{padding-block:4px}.more{text-align:left;padding-left:var(--space-1);line-height:28px}}
+
 /* 分類顏色：月曆色塊、待辦勾選框、分類按鈕共用 */
 [data-c=study]{--cb:var(--cat-study);--ct:var(--cat-study-ink)}[data-c=work]{--cb:var(--cat-work);--ct:var(--cat-work-ink)}[data-c=sport]{--cb:var(--cat-sport);--ct:var(--cat-sport-ink)}[data-c=meet]{--cb:var(--cat-meet);--ct:var(--cat-meet-ink)}[data-c=life]{--cb:var(--cat-life);--ct:var(--cat-life-ink)}
 .task[data-c]:not([data-c=""]):not(.done) .tick i{background:var(--cb);border-color:var(--ink)}
@@ -153,7 +153,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 /* ---- 週曆：一天一張實心卡，星期幾固定一個顏色 ---- */
 .wh{border-radius:var(--radius);background:var(--block,var(--primary));padding:var(--space-2);overflow:hidden}
 .wh svg{display:block;width:100%;fill:none;stroke:var(--on,var(--bg));stroke-width:.35}.wh .on{fill:var(--on,var(--bg))}
-.wh h1{font-size:var(--title);font-weight:600;line-height:1.3;color:var(--on,var(--bg));margin:0 0 var(--space-1)}.wh .wide{display:none}@media(min-width:900px){.wh .wide{display:block}.wh .slim{display:none}}
+.wh h1{font-size:var(--title);font-weight:600;line-height:1.3;color:var(--on,var(--bg));margin:0 0 var(--space-1)}.wh .wide{display:none}
 .wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:var(--space-1)}
 .ws{--d:var(--pal-lavender);--dt:var(--ink);display:grid;grid-template-rows:auto auto 8px;justify-items:center;gap:2px;padding:var(--space-1) 0;border-radius:var(--radius);background:var(--pal-seashell);color:var(--ink)}
 .ws:nth-child(2){--d:var(--pal-pink)}.ws:nth-child(3){--d:var(--pal-yellow)}.ws:nth-child(4){--d:var(--pal-tea);--dt:var(--bg)}.ws:nth-child(5){--d:var(--pal-sky)}.ws:nth-child(6){--d:var(--pal-tangerine)}.ws:nth-child(7){--d:var(--ink);--dt:var(--bg)}
@@ -170,7 +170,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .bk-t{width:44px;height:48px;display:grid;place-items:center;border-radius:999px;color:var(--ink-2)}
 @media(hover:hover){.dn .txt:hover{text-decoration:underline;text-underline-offset:4px}.bk-t:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}}.bk-t.is-hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .dn .txt:active,.bk-t:active,.bk-t.is-active{opacity:.6}
-@media(min-width:900px){.wstrip{gap:var(--space-1);margin-bottom:var(--space-2)}.wd-c{grid-template-columns:96px minmax(0,1fr);max-width:760px}}
+
 /* ---- 年曆：十二張同規格的卡 ---- */
 .yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1)}
 .ym{background:var(--b);color:var(--o);text-decoration:none;border-radius:var(--radius);padding:12px;display:grid;gap:var(--space-1);align-content:start;transition:transform .2s}
@@ -179,7 +179,7 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .ym i{font-style:normal;font-size:var(--caption);line-height:1;letter-spacing:-.04em;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
 .ym i.on{background:var(--o);color:var(--b)}.ym i.today{box-shadow:inset 0 0 0 2px var(--o)}.ym i.on.today{box-shadow:0 0 0 2px var(--b),0 0 0 3px var(--o)}
 @media(hover:hover){.ym:hover{transform:translateY(-2px)}}.ym:active{transform:scale(.98)}
-@media(min-width:900px){.yc{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}.ym{padding:var(--space-2)}}
+
 /* ---- 十二個月的個性：每月一個形狀（--rd 圓角或 --sh 裁切），日期格、年曆共用 ---- */
 [data-theme=m01],.mc[data-m="1"]{--rd:50%}[data-theme=m03],.mc[data-m="3"]{--rd:42%}[data-theme=m05],.mc[data-m="5"]{--rd:28%}[data-theme=m06],.mc[data-m="6"]{--rd:50%}
 [data-theme=m07],.mc[data-m="7"]{--rd:50% 8% 50% 50%}[data-theme=m10],.mc[data-m="10"]{--rd:8% 50% 8% 50%}
@@ -217,17 +217,17 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .mc[data-m="12"] .d i{font-size:var(--body);background:var(--t,linear-gradient(135deg,#f4f5f6,#aab0b7 42%,#fff 55%,#b4bac0))}.mc[data-m="12"] .we i{--t:var(--primary);color:var(--bg)}
 /* 今天在每個月都是墨黑 */
 .mc .d.today i{background:var(--ink)!important;color:var(--bg)!important;text-shadow:none!important}
-@media(min-width:900px){.mc{--wn:32px}.wk{grid-template-rows:0 48px repeat(var(--rows),28px) 0}.wk.none{grid-template-rows:0 48px 0}.mc .d i{width:48px;height:48px}.mc .d{padding-left:2px}}
+
 /* 沒有事項的週只留日期 */
 .wk.none{grid-template-rows:0 48px 0}
 /* 週數放在左邊窄欄，不另外佔一列 */
-.mc{--wn:20px;padding-top:var(--space-1)}.mc-h{padding-left:var(--wn)}.wk{grid-template-columns:var(--wn) repeat(7,minmax(0,1fr));grid-template-rows:0 48px repeat(var(--rows),24px) 0}.wn{grid-area:2/1/3/2}.evs{grid-area:1/2/-1/-1}
+.mc{--wn:20px;padding-top:var(--space-2)}.mc-h{padding-left:var(--wn)}.wk{grid-template-columns:var(--wn) repeat(7,minmax(0,1fr));grid-template-rows:0 48px repeat(var(--rows),24px) 0}.wn{grid-area:2/1/3/2}.evs{grid-area:1/2/-1/-1}
 /* Bingo 格子：靠左，小標在左上，大字在左下。數字和中文同一級，四邊留 12px */
 .sq{align-items:flex-start;justify-content:space-between;text-align:left;padding:12px}
 .sq span{letter-spacing:-.03em;line-height:1.2}.sq b{font-size:var(--heading);line-height:1.1;letter-spacing:-.02em}
 .sq b small{font-size:var(--caption);font-weight:600;letter-spacing:0;margin-left:2px}
 @media(max-width:359px){.sq{padding:var(--space-1)}}
-@media(min-width:900px){.bingo.big .sq{padding:var(--space-2)}.bingo.big .sq b{font-size:var(--title)}.bingo.big .sq span{font-size:var(--body)}}
+
 
 /* ---- 整頁海報：--g 底色、--f 上面的字。日期、切換、清單直接排在海報上 ---- */
 body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--f)}html:has(body.poster){background:var(--g)}
@@ -255,7 +255,7 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .poster .mc[data-m="7"] .d i{--t:var(--bg)}.poster .mc[data-m="7"] .d:nth-of-type(3n+2) i{--t:var(--a2)}.poster .mc[data-m="7"] .d:nth-of-type(3n) i{--t:var(--a1)}
 .poster .mc[data-m="10"] .we i{--t:var(--bg);color:var(--ink)}
 .poster .mc[data-m="12"] .we i{--t:var(--ink);color:var(--bg)}
-@media(min-width:900px){.poster main>.wrap{margin-left:50%;margin-right:0;max-width:760px;padding-left:0}.ptop{height:var(--space-6)}.poster .prow{max-width:none}.poster .mc .d{justify-content:center}.poster .mc-h{text-align:center}.poster .mc-h span{padding-left:0}}
+
 .poster .prow .seg.scope{background:var(--pal-seashell)}.poster .prow .seg.scope a{color:var(--ink)}
 /* 標籤可能和底色同色，一律加一圈白邊 */
 .poster .mc .ev{box-shadow:0 0 0 1.5px var(--bg)}
@@ -263,8 +263,8 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .poster[data-theme=m09]{--pal-seashell:var(--bg)}.poster[data-theme=m09] .seg.scope [aria-current]{background:var(--ink);color:var(--bg)}
 /* 一頁看完整個月：每列高度固定，海報用剩下的高度 */
 .dots{display:flex;gap:3px;justify-content:center;align-items:center}.dots i{width:6px;height:6px;border-radius:50%;background:var(--cb,var(--ink));box-shadow:0 0 0 1px var(--bg)}
-@media(max-width:899px){.poster .mc .wk{row-gap:0;padding-bottom:var(--rg,4px);grid-template-rows:0 var(--dh,48px) repeat(var(--rows),20px) 0}.poster .mc .wk.two{grid-template-rows:0 var(--dh,48px) 20px 10px 0}.poster .mc .d{grid-row:2/-1;height:auto;align-items:flex-start;padding-top:calc((var(--dh,48px) - var(--ds,44px))/2)}.poster .mc .d i{width:var(--ds,44px);height:var(--ds,44px)}.poster .ev{line-height:18px;height:18px}.poster .mc.tight{--dh:40px;--ds:38px;--rg:2px;padding-top:0}.poster .prow{margin-top:var(--space-1)}}
-@media(max-width:899px){.poster .mc .wk.none{grid-template-rows:0 var(--dh,48px) 0}.poster .mc .wn{height:var(--dh,48px);display:flex;align-items:center;align-self:start}}
+.poster .mc .wk{row-gap:0;padding-bottom:var(--rg,4px);grid-template-rows:0 var(--dh,48px) repeat(var(--rows),20px) 0}.poster .mc .wk.two{grid-template-rows:0 var(--dh,48px) 20px 10px 0}.poster .mc .d{grid-row:2/-1;height:auto;align-items:flex-start;padding-top:calc((var(--dh,48px) - var(--ds,44px))/2)}.poster .mc .d i{width:var(--ds,44px);height:var(--ds,44px)}.poster .ev{line-height:18px;height:18px}.poster .mc.tight{--dh:40px;--ds:38px;--rg:2px;padding-top:0}.poster .prow{margin-top:var(--space-1)}
+.poster .mc .wk.none{grid-template-rows:0 var(--dh,48px) 0}.poster .mc .wn{height:var(--dh,48px);display:flex;align-items:center;align-self:start}
 /* 6 月：一週一條路線，日期是站 */
 .mc[data-m="6"] .wk{--l:var(--pal-red)}.mc[data-m="6"] .wk:nth-child(3){--l:var(--pal-yellow)}.mc[data-m="6"] .wk:nth-child(4){--l:var(--pal-sky)}.mc[data-m="6"] .wk:nth-child(5){--l:var(--pal-tangerine)}.mc[data-m="6"] .wk:nth-child(6){--l:var(--pal-lavender)}
 .mc[data-m="6"] .wk::before{content:"";grid-area:2/2/3/-1;align-self:center;height:10px;border-radius:999px;background:var(--l)}.mc[data-m="6"] .d i{position:relative;--t:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 5px var(--l)}
@@ -283,7 +283,7 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .mc[data-m="12"]{--a1:#d32828;--a2:#9aa1a8;--a3:#f4f5f6;--primary:var(--m12-primary);--aux:var(--m12-aux)}
 /* 版面：用留白分段，不畫線；左欄標題、右欄內容 */
 .sec{padding:0 0 var(--space-6);display:grid;gap:var(--space-2)}
-@media(min-width:900px){.sec{grid-template-columns:repeat(12,minmax(0,1fr));padding-bottom:var(--space-8)}.sec>:first-child{grid-column:1/4}.sec>:last-child{grid-column:4/-1}.sec.full>*{grid-column:1/-1!important}}
+
 /* 導覽：三個分頁加一顆新增 */
 .nav{display:flex;justify-content:center;align-items:center;gap:12px;padding:var(--space-1) var(--space-2)}
 :root{--glass:color-mix(in srgb,var(--bg) 66%,transparent);--glass-edge:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),inset 1.5px 1.5px 1px -1px var(--bg),inset -1.5px -1.5px 1px -1px color-mix(in srgb,var(--bg) 80%,transparent),inset 0 0 12px color-mix(in srgb,var(--bg) 60%,transparent)}
@@ -311,7 +311,7 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .tg{display:flex;border-radius:999px}.tg .btn{color:var(--ink);padding:0 var(--space-2)}.tg .btn.icon{padding:0}
 /* 週、月、年的切換用中性底色，和頁面裡的切換分開 */
 .prow{display:flex;gap:var(--space-1);align-items:center;margin-top:var(--space-2)}.prow .seg{flex:1;width:auto}.seg.scope{background:var(--pal-seashell)}
-@media(min-width:900px){.prow{max-width:480px}}
+
 .nav a svg{width:30px;height:30px}.nav .btn svg{width:28px;height:28px}
 /* 今天：首頁的日期 */
 .dayhero{background:var(--block,var(--primary));color:var(--on,var(--bg));border-radius:var(--radius);padding:var(--space-2);display:grid;grid-template:auto 176px/1fr auto;gap:var(--space-2)}
@@ -328,15 +328,13 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .balls .b4 circle{fill:var(--pal-yellow)}
 .balls .b2 circle{fill:var(--pal-red)}.balls .b2 text{fill:var(--bg)}
 .balls .b3 circle{fill:var(--pal-lavender)}.balls .b3 text{fill:var(--primary)}
-.bingo{border:0;background:none;border-radius:0;overflow:visible;gap:4px}@media(min-width:900px){.bingo{gap:var(--space-1)}}
+.bingo{border:0;background:none;border-radius:0;overflow:visible;gap:4px}
 .sq{border:0;border-radius:var(--radius);background:var(--aux);color:var(--ink);min-width:0}
 .sq b{font-weight:600}.sq span{color:var(--ink)}
 .sq.done{background:var(--stamp);color:var(--ink)}.sq.done span{color:var(--ink)}
 .sq.win{background:var(--ink);color:var(--bg)}.sq.win span{color:var(--bg)}
 @media(hover:hover){.sq:not(.win,.done):hover{background:var(--pal-seashell)}.sq.win:hover span{color:var(--bg)}}.sq.is-hover{background:var(--pal-seashell)}
-@media(min-width:900px){
- .seg{width:360px}.dayhero{padding:var(--space-4);grid-template-rows:auto 280px}
-}
+
 .balls .pf.pf.pf{fill:url(#puff)}
 /* ---- 首頁：想到就記，一件事一行字，前面一顆有顏色的點，做完收進上面那天的框框 ---- */
 .blks{list-style:none;margin:0;padding:0}
@@ -356,23 +354,25 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .dayhero{grid-template:auto 120px auto/1fr auto}.dayhero>div{grid-column:1/-1;min-width:0}.dayhero>div:empty{display:none}
 .task span.tick{cursor:default}
 button.tick::before{content:none}
-@media(min-width:900px){.blks{max-width:760px}.dayhero{grid-template:auto 200px auto/1fr auto}}
+
 .add.big .input:hover,.add.big .input:focus{box-shadow:none}
-/* 材質：顆粒、角落的光、有厚度的點。只放在色塊、數字和完成的格子，清單和表單保持乾淨。
+/* 材質：顆粒、角落的光、有厚度的點。只放在色塊、數字和 Bingo 格子，清單和表單保持乾淨。
    文字在左上：左上往「文字的反色」加深或提亮，亮光只在右下角 */
 :root{--grain:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACABAMAAAAxEHz4AAAAMFBMVEW8vLywsLCoqKigoKCYmJiQkJCIiIiAgIB4eHhwcHBoaGhgYGBYWFhQUFBISEhAQECGqz5SAAAfW0lEQVR42gXBBWCTB6IA4CR/3K2xtvE0Uk3djbbQUqBFh4wJ2xizu+220213O3u3sxlsN2FssBWGFRjQUirU3dsk1Wgjjbs2ed8H/qnnyQFA3fuWgWNbSOEm9aQo97vVRCBrCs4cbL24y5VwpLF5/3771pOKxf2f1mfekPsSYLuw5f1MWAzaYPtqF8TucKjj+s90isld5c6F1C3as1onQk4gL+d7yGvQbvU7YOutm4Lu9iMDWdS3T/OFrBwe31vZQ9C3ajK/3CHcAVjhI8eCbpjDXXXPUQV6cHg8yBdcRw8lixeiTSH08lJQ6nv2hyiTTHYF6bg7W01XaQcfpMLEHq52FSA8OIkBfp8GucE2pZWXqIqeuVfgNqKwCZmKLKapyMMp6ii4kvy3N/5efKitMHUH5xpFpfdAAgO0eMK4ahorWdF9vzgNvLhuSjC04d5dHROWIFdf7drY+tHJ9/aUZ5RZuY9ec//pD5EQY6vHMR0B/Lj2l5LoMiht3ogZZ9TAs4uG6TQAE7a7Z84pjn0oyjzXcztMakOdfG2rjaP1bISR1hy14f3fgNIhm/ZwkcDugecPYIcmn8N8e+5hTQbuCqGDu1oIPFdITK4wBkG60MmvbA3NV/mFPd5JVMVTs81o04xHY6bp+AW2TSFc4zVmQMyU1SKHssyx6QnOg0mdz6qwMQArGDItW5WWd7qwclBsHTr5hXL1Gf5Pnvp7RjCk5QkBSCKBJ45gPv2lXb14SthTnIQt6Mqw8ip828Uld3kJGPDMTqzEPxzma6gSxGQy4MkePIrm/qv8MSjJAsW5JtOSZuguSA7Jv5izcYQXI22YPRMQscNDNCpcIl9WSi/AN7PG6Kn1lnTCuD+zL1A12dJm1GRvU/dY+05vrUGew+AsK2yPUlspkpqdGwxcfBRMhpYaBw6huYuULhodEAe3MrTi79JTTRo4dTZ9IH3lKoMaiSqMm5yob/Ql/sZ1USrBTiZmdjPnwyVTNxG7yOYI27jna7H+ANQiNQHnIKkfvPlTOFMQqiLfjtRFAp8eC3NRB8NVXukVHhfe7jbXTZ9aCTp9RT+echqNcGQZmqkaFc0AE7s3H6JsbCBaimroekpm7gbP2u3TxV+X5vgicEufHTUj72wABg2VNC+H8/nZxdWcqs8RyBlZKawNRfLgyyQPWb2fG9A/Awe9AomZ+VNDVH1Aqn2XRVWjVIGqQJrgIS0n83Y9CgwrSFvp/cWNBZE6al97M1W85vNhvataY3LDaJYIjgQDpaAk5zBDCVJzIp88u7TF0a22RLapiRDItG7JxWrNp4a21pGbQvEONkRg36An30pbxpGduxmMdaa5FxYCARkdDXOQEt0EbycnaQ5i8CU5XRvxrtrwFI2sPBgMNq+iPsqnoJKiCjenqzrsWj3MR1w5SNfzDQj+zC4zfAV4kTWU71tkM/Hw8wfbE+GsVebWZdN2nPzJbIYrGN+Es/E5OMMaEzu/e63hEtOG3pRGc/mjEHRCb3Pv9DfLAI4z23KDpyjkBbSybj8s7f6Of+YgLeAfhNlBGBjTu2WbmH9VsRQ5A8X5mem8QeKouviCCLnnYorOLUMTEMDBsx0B4FAiP7D4r1tZQyfCOQ3XKl3x9cm5f/FuFdv0mPlfh3XpjQJBvLTTnObabcbh6PSENf3HlbIl+Xj2ih6ggdJmMmX2K3EL8J6moGU8BGJMhuCLrOOp4yFE9BW1Zwa/q91wHSm8BMXalUaOVpLQzgk99ih612xVih4HnFR53v7Ge+NhqK3hfOgBsUaH6a/ZuVZpSPoJq0ub3WRmcETK8qQZ9nSqnWIuja1FHqP9b9kBCzhyu/HrZeE3wDIC1l33Ke1KJmwBtfKqwqplLRl26+K16U/64bF8b3R4GzaCdC7xWTNm3cFV1vbLXopvso9RQI61jqTJKI3AnhRCousXgo1ySFid4GnJhPNSEoTL+tHNf+3O43C+nT1UY7jDPxR4whLU/lliC/5jG29//GuNb4W2iC+EyAngL2+3qHHDrW5XlL+QomdfrIJxZ53gOhxxTl03JV/nuxR7b4sI9lu7OWoHRxLTVSXaHULngd4tGfUSvnCHAGAqcnEDIRjCEMnEjpbjRHUBNSPDKVZUB9b69xK28zuf7qGzQ6TvrirriQeWrNtrS3gBdp0IYkGuvBQTeJnA0xUfR4mlYP0p5aOUPe8fu9FpysNUB7+sw0MwqJVhxFd1verxsoXpDl2TUfLKfuOsEEWtuNQEStX6kyiScWYSUK9nBQRgpr1ConGlEnuP0UVRHc5LcKMXV+ig+iQUiCxtsCHFKwBMuDx18ntOtn8pBg7hDdHqwXDVd5IcIFdFRSPGFkHmmaUa+MgHKmnwqxqG/fllh9O/QPsJ7rwrf+oijOiRsXtIS69eBzNR+kjQsXn845bzOIgP9vwLQHFvYR0L0rsj5/Edb7XPKnQOliPhIE+tCmrTMUgI5oRjVoPZyrw6moIkrnFPmDNwhtTUJD/CtX18YxPvzwfe56ROLKktxzxT5l3e9hj/yR+ubW5FZk7T1ZqSUX5e39FoQTAoNeU/X6ZIHcLbqi6w80I5/USnv0KFqXFPJ8BXDdP7/PKPsHzSpper6od/fN1LMH5/ogZCimq88ZsNaK/QSXDXTso1CV+L+/ZO9sfVTgCeXGC7xEt1i1I/AUCWQwRQf6UavL6KK6pe17Nou6NvdHZMEUpmP2vJyXz8OsljsGG3/RtTeYk5kg92vyn64VR9cLqzBfbj2XkOC5BBkTRrpWMpK2YgOVgJpNc1PKKXxsD+odTD2ys5eHcvBYIU02Vz+56UKO/I0U2RpjPFIObHp0sq8drdYwgA3TJBnL7pNaKa9by/7/lUdDsgCrJHkxsnc3qWwfC8jcio3+1rMlzC9sljm8/2oJFz90+GTulq/ibVR4JuJAl42hv/4hwHfcR9q8yvZasDr2tIhqx1evzNH5qOficIpONe2dF6G0KnfHjRKvKmL9lPAODa7nmmy6o+9jC66gHQjRsZ3fv1X4QphWsYaZQeKYoX/47/yreBWvVjqStI/B8jeij7L+uL2fDPdkf4gGDYInfJxo+ZN7eyr1mPWhxALVEVlKlAFVTcZhVpBsKDMZfsz4fa+VnflFWOA4V3z0ZWRlSZmdEzdzRUc56TyLGPE1T74Bf3xHjk5h8Kt4DDXyPrBiyndDvyycnESLKTqi13HVxGEVBN761YapbP3wEclj1ba9Lv0tULpXOF94uJZcUzY/NoEknSMXB8bgrAZZBkeaBuFMpcaDpsb/25Lj0IHbYNHldd/p1TZnJmmcjoyg6/886L4TBjeiCrZCMMMjPEguZb6hJCuUayCjTHmm94ebrDcB3DaQGImXddaAJSFoYGPziPQVpxvzgDc+T5bU2kLQ6+AhmuUU/0nrJpNaWWKFWtwX8uLwAc6aBLlFkabShsqfmhhHVPuZy3Ir+yI5udygDlPmySWcgPJiMhnCGamTCbGQJcimTAXEpWrxPGaCYtzREA/gxJiHk78o6IdxlIV/5QzaIHQXcsz4Z31vfqQtLAFy/dO9ziYEAWigxzZX25d32XqlEeL3eSRZEd6clZe+5XQFYmZh3PGa2zK1/IXixPHz8QFa9amR3bPoYJVuSbqIPBpJdJvaSnt8bgSmbPUzMlhKgclTPllvqdzI2a6S8ApmRu2QXJmvc9e00SsXUW/nTa4S6/gW8FLF75tPMoifEuuwdF8YxuoH6vql1GWyjZA/6QWmBdZ5d+q6hTlgIfmxIgTMHXwST1NhkUPBYy2uC35/btCzvwDd5ZUkL8G3a9rHQZYmVnbkx/jTqKJYqfW39Y0vVPiKW/VYuOC4ASTSBT9KPw0FRF2QIncd+ZDPIkNQjty2KGdrVIm7qM5GEWthL7DQVDpqdlssnZXUOI8b3fZ6JZO5JLOf0nvwTS5dvriRlZxAwOElizUuFMDUZRq3rEeezTICwQqjkcaGutnYp8l8hRwUZs6Uu0tiqnDb57HvVZNKFeMf8WIBAZzOTKrUj2YuGdXJBgW2xSIIdEYgAfw2atwbbtEghqc9lX684erIbhqaNj2Y1Xywx5ndmq15ZXSvgkP3C5PyR8jz0CC+gJFEGHedOVk1jXeA0F189R+5oTQOuDQg7pTjEllhULpq830NGx8YXqor6CT6TfNgpgHoAClOQOSjlgEq42SbE6hhU3Dj0aPzkHoWgw68spmInMO4ms7cQUk79N75b0osOWd8LS36pUi7ydHDU9L2M9Fgaa3bEuMsNGWssZpfc1g4fD4pz4AQzAZMCsPG9YAeGFEoRSmRqxiGeDxxp6NPCkxxOFRDqxrXhn7fzCS3lAcwJCVt2huZLv54JrYPJRmFBoze+TrPOtBaVbT9iOEp+PQr1uDcvWyFIsg1UwxllJXUpGWP4KMes/C2xNAPs2wp6mQyZWQsGV/eXFm6kxN5ihPDQagFo7kI4sN+EyNJt4K/dRLQKEXp8lPI6TB+kz7wIpjkj+CtO4VPsEaI3hrEnfMhhTJ28maiNo32RyH1Xwvjt7OSjYPHiVrH5xjXPei/QIuqEIjrF5kfDVn9Spo64vkxdZyAGXZOkZAFOK6xcGwyHCUAYs75cidVKB7sU+8q628gl0nYM5AyRZKHapqwpkqNaq6uykx69+ahc7aG2BVs5/9xYxIT8D51Yso4zxCFlXk9jgnYD87XFkRE1irp7UAhzOJPYW1vIHDUYZuLf6RqcP/Oe7MGMUVrok9jWVj37M7tETngSAAzPC8l54vvek6+ZeDGPpV8nB+sIdthq0nG3d8KJadIIudOC06lfYVRlKLf1+gxLlpbBDVvyNxlOkuZbBqAT4DBvXOp4P0PzxnI2JoNMbi1OfMPpeA6XHlRiDcqsGW7YCNukgcruKRrHksc0x7ng8g3cbzhwKuxkh6ChgtGBj/E8FQEdGe5GaMtUKLb982q0iDRvPeeISpqo0ZXpbC46TTdrUWR5FHcbzzRS9lIheF1Jp61nsCBE46SKqSKKN1fIxsdc+Kg7l/VNuHE9BH5rH6pTws8n3kg/+50zZw0p+stdUBEARV/mMKN6kEbm5iFu1KIvUCNQfup0yI0lDdb4NtflTxf5QcPt0LDWh3iR7p0imTb1lCr/csX9qTyeSoQ0GpUVYhVS+6WxHksdfpffcIYmA2qVqbCYwv5dsgN7D4Dadvs1/TAQz/gOSo4ZzRhtxzLTpootZb7TPZ4BSzEUmSwIqe7EUEqOERyiQ26ek39MBN4TiuM/J7Frfi3lYKQEpju0887/KixRqmrXKTMI+8aRAs7ihaIbHOo9BUFzRgBZo8XStnxzJ8mOEMU0aD/iPSmCqCIIUuT/MnCZc5P1iQLlK+JwAAmLrBbd94zwNzb5xhedlhmTYjOBltyyEPeb87vRbFhwkYXp1Yk0XBOgx7LSga+StEc9Bj0pG7ss4psjU5zfdL1p+eAqWj1+n7UGQ98q9FaNxv4eXpnl05FSRbSvrvwRQMl2PcyeOAbu4t45rJcNxNmlGQYYje3IUF5gZMGcFC5x7H8VdodAeJFJto1fAJDuP6EILmMt57vlwPS+0BSwvoIwHrwF7dCKKQ9VMIvaE5xrDeg6t+/YOVLri9augjfcJ5hAK8BsQZpmJQWBtPSoFOZAFsa1f/Bs3naI/yMcamItAQOJc45ZtlroZoONKNLTzxEO3GfsdVLoUcaJ3izWvWECNPalndiCM8bK36rfLHOi5Wro6cfc4cTbrOvPl+WwI4z+1kUtO7/XrLnlCs5NETshj0xpX5vdpv9xFcPWTP8qNg3M1Nn0upOW3bdbYbJSc8a1HM/DHPice9JT6l7Nx4AOI4sme5bJwMpWmQjuDKGF892CLcKQmfuNJgdvbq0cK3XmJgF4dGON0nuCrHUPSWep7Wf9jtdiak4f5CRUgxB5rnTh4B9SReavmVbd5j5Y0Er2fzzKZ39XBb4qfpytdwa5Si1NOinGIHCR+k+tK93YYtzkb20oNCQ4mAZlKuIqEcaXAUemL4EdpomVCF6eYsby0c5uUK3Pk/ymJMZ+ZDlVbtqb4Jmdev+UoyTWZDIGq0FkUpmfJPgVkIZSRFM+TT5QHQf+yvPyFzUypgbiNsCMQqtG4yuuuCQZ5wsggW41L62JKryzu0xLB8EFq6uDeu9twtTbrl8BT0PCbGmEnd6htsVRwqTJpJm89MJ68AJ/zgoyFnoBdQNyJ/IBA5oGmJG5QPtZog46tM6FZaSy+Qyjjk0KAkFHyx39ecoSIT1FcRiek7H/Bfcjdl452lRtSHyWLPvSqszg60cZeRm+hK0rgjJUVjZi4xVcCh9/Yyh02M/WFwNsQcUQJeqYTY4+tfThH1j6feRmm2O0i1q1luBLzrSdkd8UFnRiZCSrJ5jDaF6VB3BrAb5b8Oz/7Xs7j43YAyFp3RhU8C1lWsMOw1mQogKHpmjVgQnyF003mYaAzHFT3eMNgKLy2ZX/q4+pTD+sM+Q7ptMn6104GE7xDZkCSNsA1+xcoVNwf3ICrXzE1gH6Gp50C1bjePp9NwXhTd3KAWqF83w1NGuO4E9+e2p1wHuoHwXJuaFsHanWgk0Dzj1vOBqh6WOBV7nDA9gMIDBHILs/6WLz5uVCuXWZNW3F9ueMXSmriqQVVXTmLlYuUze9rmZueIw/OJs9iJAD6fDLqdTaINfdmJqJ9RzYchkUxw5SupqU3UKqfESVpjQNFELdoty5kg6znfgvK+3K3eTJD3CcWUds8vRj2f4ATd93OBtTtXG/gs4VM22BjcX/rR5COnx7xbhx8DpdQtxxh7DwujS8juZpS7A/+42Fin+KswlCciAxhEBL7zXoAImHNJzWuSqMjr49I64UjTjI3xmy8TusVm9o2wccn4I5mszVEDWrO0sNBokZ1KOD2nkwg7oNIopyc2QMdwK+8YpfIxP8jXycmeHqaOROxoMkCg4RxsEk+tfMRTnnIf6fUuu/RKclfTYFAndWyuU19MFiGDoUyv7mZPvg74E+h5fAt2uZJf8uFJAfUj8Q8yYDVhMZf0sB97Cu75cwg4trJ8mhx2/BtYlbGYkX08G18uXXvyssxUXsTBI7UgOUQ5oG5/faB8sGae1UO0jQ4OXjgCTw+IXCnVjx3RktypCG7qfkbIis1jvM99gte/4jkzLbPu7OpG25yInkEkO2LhdMcb6eD5dMV42SFE02R6iwUI5VkBcKVPgJmAeWBbzwNNZEnrnMQdXC1Q2djgfQZh/xxeao06lQAv1WxGe3BKrqnxAZE8yYdeVm/punwU2U8R4LX0bqwYnQayVVfeLTEs4b5bdcwi5IXWQ1BcYgcD+JT6TYlA4jykkFr2ZYd8FhmlN1VyAKtFSspoFfmpgo79KQlztm1hf0Im5kUbuzd2C6w1wudrmw0JT70X/FFlMaTvKgF3qm8gDIDe9vtuc5BbHzmy5rCOEiWc53LuEqYb1nAEFUHVaLBHORRB2H11BiszDgexqOHc+MVyueR3ZVlnAmALXdDTvq/CKfp/Tv8nnBB4fbO1+NmH3fxsOLExAapSKOGJjeQosCgI3cbjrl48/larNdx/IHzmPqHnJvnO1zAiw84Sb3EpYbt12frlLGgT+eTeMT0O5/NwbkaNJ9h1Ue1Qb1CNFl0jciOWc31qkEl1gUPLXvnsfls06AAeI49bquC8lOqHrHaM631D7JSFmjSjfc7/GpbktXjDUQoEEXtjbqutjMTRGUB/cy9alNAPhE7hqjh0LvD+CWgJhkl8W4+wLcvK8/pMOKXseRuW4F3py1vNjX6YBf+QWyPP56omBUSM5a8O2TK+9lYeBBtn4MwthaXJKFMM3AAr/eSJ9qULXpnCI8lz2bOQ9lG32gzF7rmbOGANRtO9Xjdmgzl84daiQRvybIkvkTU+/PQ5t8/cix76wHxHO6bbFL7moKTbUpOGoQqRrP3wijMdS2mxjYD2tXAmRWcRISM0VWp6XOEk7cBwcA54TOB1Y1Jy71ni0CbEC8ofmiZ65CeclP3O3FGpqNyZ26oG5Rm3fA4y+JfH5/1cb5eeAFLr1YXvGWbjQMkK7G3CDZfVXXUffPeEycBKCCgQ/tQBOdG8VW1d/v0smwVlmX0I4hSq5JAZx7DLrZO8rn3Q5sAUbRYSyE5dt24sL+L/dJXok/zb+GEehFwJBDigx6M7Nu1ZqztrhgNGd3PX+l6hW5XCn0ka9GVSpHVlz2OrMFGW7pT9fG+kH9f9nr1tfBTppJ2JgeXwgcK+dYt+6pbGBrdq3SquTAUJNPlugnxHPBNv/RtfI+6M1Jx9+hcRgL3KnebmJ2gl60lwqxY9crmZkqafU6TDjDwKA0hef/2rZtF/CkqJO3BMVc/Op1cuBqqHmgtvdB/2E958RqSa4hKz1259iKJcSEvSWdw22Zr3GgzD9eRDP4/Up/hmfW+q2cBzUGSC68hW6G53e549Z6X+ficnyvgcSt5gcjvw+Eps+9013V6Cpk/O6jV7bXrvCd4ahyyA4jSLEvJXJfGJA+g2RsFs57BAo45xzmJLJUTB0TTTVcxUFSyBv+Gx3/A/e4/0v8S0vW96jZS1LKoT8DYlDiBI/FN6EoVzYuGs+E3W+HiVaYtKpo4eNTl4xCfBBCu1GTabHNw10PDtomo/QmPY0qSH5QR8du/+UGTqSvq8ALHPIWalke5D59eFJNI9hQ8WMt3RdREjS+u6I4VBxCznJF7r8a3HawmCUV84GFxjf7GPpP25NhY/fLQofB0ASA1DrzKL/9KMX9OwwLs1whC5mUeMzdEYLuCcvTEWzZsmM++RTPxWAoMtcOswJYO1Cqx6WgQtI0aRl99yQ3s3QnoyYlaAc6dN6izySWDwoVSwJ8X63dayJKppXwlOhxKmPkeDZbw+nPBAOfvXELRRR04revYHMNjQM0Au8u0mSs7i9dAjX32OaKh+TYowVBvQqa29kWSbpy2UPZefwk43FY0odu7ln2FRhoIbYIdWFLLGFKByWtcwxcC1WHUVxA/pUTdf/g2t7UvIjWvFFh/11Hgm09SZ1xubCclfbvsdPmwf9YnMmNyckdxNPVupUe9RIg4HP8tI3YAvx7D4stEn5Toi8OxbEcSqT2ldIzRvxYGZHDO2qmrNb45GU4wwuYEJ7eG5ixmqqnG/EHfVMDwsHmHeOICDwdE8q6WIjtfUcY8RsjMS8trVhmcZc1JBRcBV+Tp62B+AOP08s/iFsDjqbP8udoX1og6n/CdAL1xpMWsrzz6BZAFOTDHMCS5WVymAuWyp63ywwj2HxuIK3e48nfl7pX0meS5lpV7naiURlCuuMe6yl9JVXQow3DJrAQV+1ICNG6O7zt77IbcMVvlycEFERu213HDT7lH5t9gqEWZFhcJSYBrap1sJuwTyb1zeDU/dFYHdhVja5ZWZHeny9KBZmR07cNY5Zwh73GVyWAwo6MpX73fj4g0PxKgdfl5F0BcQw1+PHsuke5bapnxrb1g7iMxwKuZeuaIPwm7xgQaUjKT9H4KifAk4nZZ8yTyhDLxcRAq+1bgMRx02siE9Trw34vIqJZxF8cTQiijCIDm22oa8gSJ0ILueAMAFqNWh3RdkpYQDi4BicZEwxvf99ZxwBxwXKa9mMJ0Z9N74nxNKMbGJEKA0LdD3bKtrtIX1tN8iKUGYAZo9TKMMgIMTrnXWyFp54WiFOSDPQ8r6ONQPd6dvFZxKWfRHd8RJVbc3u+eRtHCOCOVnEUqr1/nLnAEDiwZqATHYKDxotFCd5P5PqvD9/TPaX4kFQHxEGOtnzGDsOPq0TPmxg/IbFQwzx6ypWx6/vg5jDBUIEHmhLL/WxoA3qMoHzEL17M+FF2pj/DLhZojgDrvx9T+rEl/YG2ebqnnkIAu3FtaxOYkzhqJB8yVXWkolwzpcF6vVhTsuwc89c8jzKKfkdVI14tqfhZ3W78cdnz/zo9QmLz2b0VuSP3/BUlLIcS2oJdJFJbcW5RCk6OQWQ5Mcb4cWOEyPiACzY+yLEvG/PQtiCX5TlEbQ4fVbrXM0wmFWT+XUvfZOS00o7VpNCVJsF5DmaHwEQPu40OCJymjFevEYJIq3QQARYLOTzdCD1n0idkCbWA0wZ3++3wZoavp89olzNyk2vQuOZxE7Hbrue7ZdIM4H87ru9tI94jWKrrix4qHhcAzgaEICQX3sgVPCkEuEIxEJo4HZ2cbx8LB0Map79/tzWpMkCLaZ6PEUE5og/3Xl31db8KPnvdmj8NzexeVB4A3Lu+yds6908F5Kw2Mos1T5StImaTzNfm6uzWInZNhuJYYCOw0RwDkaESO0xbeIzOdxndTD3/jYy+CslfpAIfMEXtOM2GzZWDAdP/M8twOb9skxw5o0zl0EFIj9PpUUS88PagiZUZXBd4kToKK+8ufodZd1b1xNLUhA+BENrtz1lHwAOunZ1DxTYqGyhqvv92ennp5S608HjBhiKKAp3qeWWofeHTswyg57IqvVi5AdbWP8cLqnsBD4MNIMAtvc0YK52DbLnSzwEh5G9d+igTa8mV8848xSIRmXYFHDe0nZqXOt2NPG1ck8UHwC8vvTwwjKBCfLVsAnEZvFN7LR8J03Vk7713pL1xJe89cu9ztlTP0R9r00TASMnnc/wrVa3Ef/XnbVFrytS4DP01oy0iiGZoUHnsQYOAlH9V44uCBJqZqESU15A3Rn1Nn+PzoRdYmAvOvizoSL7CNiy0uWpY30l3mjpPgw6wlRUa4Q5yvSiZtJP0/YmvZvyrExJYAAAAASUVORK5CYII=)}
-.dayhero,.wh,.ws.on,.ym,.hero,.sq.done,.sq.win{
+.dayhero,.wh,.ws.on,.ym,.hero,.sq{
  --lit:color-mix(in srgb,#fff 58%,transparent);--sink:transparent;
  background-image:var(--grain),radial-gradient(95% 85% at 108% 112%,var(--lit),transparent 72%),radial-gradient(120% 110% at 0 0,var(--sink),transparent 70%)!important;
  background-size:64px 64px,auto,auto!important;background-blend-mode:overlay,normal,normal}
-@supports(color:oklch(from currentColor calc(1 - l) 0 0)){.dayhero,.wh,.ws.on,.ym,.hero,.sq.done,.sq.win{--sink:oklch(from currentColor round(calc(1 - l),1) 0 0/.22)}}
+@supports(color:oklch(from currentColor calc(1 - l) 0 0)){.dayhero,.wh,.ws.on,.ym,.hero,.sq{--sink:oklch(from currentColor round(calc(1 - l),1) 0 0/.22)}}
 /* 大色塊的光帶一點當月的輔助色 */
 .dayhero,.wh,.hero{--lit:color-mix(in srgb,var(--aux) 80%,transparent)}
 .ym{--lit:color-mix(in srgb,#fff 16%,transparent)}
+/* Bingo：還沒完成的格子也有顆粒和右下角的光，但是平的 */
+.sq{--lit:color-mix(in srgb,#fff 40%,transparent)}
 /* 完成的格子像鼓起來的貼紙 */
 .sq.done,.sq.win{--lit:color-mix(in srgb,#fff 30%,transparent);box-shadow:inset 1.5px 1.5px 2px -.5px rgb(255 255 255/.6),inset -2px -3px 7px rgb(0 0 0/.2),0 2px 6px rgb(0 0 0/.14)}
 .nav .btn{background-image:radial-gradient(70% 60% at 32% 20%,rgb(255 255 255/.42),transparent 75%)!important}
-@media(prefers-contrast:more){.dayhero,.wh,.ws.on,.ym,.hero,.sq.done,.sq.win{background-image:none!important}}
+@media(prefers-contrast:more){.dayhero,.wh,.ws.on,.ym,.hero,.sq{background-image:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}

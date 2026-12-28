@@ -43,7 +43,7 @@ const back=t=>`<button class="bk-t" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungo
 const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}"><span class="tick"><i>${I.check}</i></span><button class="txt" ${t.id?`data-edit="${esc(t.id)}"`:`data-goal="${t.goal}"`}>${esc(t.t)}</button>${back(t)}</li>`;
 /* 手機打開就看得到整個月：先排日期，剩下的高度全給海報；不夠高時日期格縮小一點 */
 const pageY=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
-const fitMonth=()=>{const pt=$(".ptop"),mc=$("#mcal .mc");let top=326,y=0;if(innerWidth<900){y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0;const room=()=>innerHeight-$("#nav").offsetHeight-8-(pageY(mc)+mc.offsetHeight-pageY(pt)-pt.offsetHeight)-pageY(pt);let H=room();if(H<200+y){mc.classList.add("tight");H=room()}H=Math.round(Math.max(132+y,Math.min(360+y,H)));pt.style.height=H+"px";top=pageY(pt)+H}else pt.style.height="";
+const fitMonth=()=>{const pt=$(".ptop"),mc=$("#mcal .mc");let top=326,y=0;if(true){y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0;const room=()=>innerHeight-$("#nav").offsetHeight-8-(pageY(mc)+mc.offsetHeight-pageY(pt)-pt.offsetHeight)-pageY(pt);let H=room();if(H<200+y){mc.classList.add("tight");H=room()}H=Math.round(Math.max(132+y,Math.min(360+y,H)));pt.style.height=H+"px";top=pageY(pt)+H}else pt.style.height="";
  if(!cover){cover=Y27.monthPoster($("#cover"),{m:month,top,y});cover.top=top}else if(cover.top!==top){cover.update({top,y});cover.top=top}};
 new ResizeObserver(()=>{if(page==="month"&&cover)fitMonth()}).observe($("#note"));
 main.addEventListener("click",e=>{if(e.target.closest(".ptop")&&cover)cover.play()});
@@ -76,7 +76,7 @@ const P={
   <div id="mcal" data-swipe="month"></div>
   <section class="stack mgoal"><h2 class="t-title">Goals for ${MN[month-1]}</h2>${adder("m|2027-"+pad(month),"Add a goal for "+MN[month-1])}<div id="monl"></div><button class="btn quiet" id="mvm" data-move="m">Move unfinished to next month</button></section><section id="mgs" style="padding-top:var(--space-3)"><h2 class="t-heading">Year goals due in ${MN[month-1]}</h2><div id="mgoals"></div></section></div>`,
   fill(){const p="2027-"+pad(month);
-   part("mcal",Y27.monthCal(month,{today,lanes:innerWidth<900?1:2,tasks:did().filter(t=>t.d.startsWith(p)).map(t=>({t:t.t,k:t.d,c:t.c,o:t.o}))}));fitMonth();
+   part("mcal",Y27.monthCal(month,{today,lanes:true?1:2,tasks:did().filter(t=>t.d.startsWith(p)).map(t=>({t:t.t,k:t.d,c:t.c,o:t.o}))}));fitMonth();
    const ms=list("m",p);part("monl",rows(ms));$("#mvm").hidden=month>11||!ms.some(t=>!t.d);
    const g=goals().filter(x=>x.m===month);$("#mgs").hidden=!g.length;part("mgoals",`<ul class="goals">${g.map(goalRow).join("")}</ul>`)}},
  week:{shell(){const e=addDays(week,6),a=+week.slice(5,7),b=+e.slice(5,7),p=week<="2026-12-21"?"":"week-"+addDays(week,-7),n=week>="2027-12-27"?"":"week-"+addDays(week,7);return`
@@ -98,7 +98,7 @@ const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p
  if(p==="week")week=monday(/^202[67]-\d\d-\d\d$/.test(arg)&&!isNaN(Y27.toT(arg))?arg:today);
  page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"month",year:"month",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="month")lastC=p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
  $$("#nav a[data-p]").forEach(a=>a.dataset.p===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&innerWidth<900)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel=""};
+ document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&true)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel=""};
 /* 從月曆點一天，進到那天（或那一週） */
 const openWeek=k=>{sel=k;go("week-"+monday(k))};
 let q=0;store.onChange=()=>{if(!page||q)return;q=requestAnimationFrame(()=>{q=0;P[page].fill()})};
@@ -106,7 +106,7 @@ let q=0;store.onChange=()=>{if(!page||q)return;q=requestAnimationFrame(()=>{q=0;
 const sheet=(title,body,buttons,save,ok="Save")=>{dlg.innerHTML=`<form><header class="sh"><button type="button" class="btn second icon glass" data-close aria-label="Cancel">${S("x")}</button><h2 id="dt"></h2><button class="btn icon ok" aria-label="${ok}">${S("check")}</button></header>${body}${buttons?`<div class="row">${buttons}</div>`:""}</form>`;$("#dt").textContent=title;$("form",dlg).onsubmit=e=>{e.preventDefault();if(save()!==false)dlg.close()};dlg.showModal()};
 const field=(l,h)=>`<label class="field"><span class="vh">${l}</span>${h.replace(" class=",` placeholder="${l}" class=`)}</label>`;
 /* 往下拖標題列可以收起表單 */
-{let y=null,dy=0;dlg.addEventListener("pointerdown",e=>{if(innerWidth<900&&e.target.closest(".sh")&&!e.target.closest("button")){y=e.clientY;dy=0;dlg.setPointerCapture(e.pointerId)}});
+{let y=null,dy=0;dlg.addEventListener("pointerdown",e=>{if(true&&e.target.closest(".sh")&&!e.target.closest("button")){y=e.clientY;dy=0;dlg.setPointerCapture(e.pointerId)}});
  dlg.addEventListener("pointermove",e=>{if(y===null)return;dy=Math.max(0,e.clientY-y);dlg.style.transform=`translateY(${dy}px)`});
  const end=()=>{if(y===null)return;y=null;dlg.style.transform="";if(dy>96)dlg.close()};dlg.addEventListener("pointerup",end);dlg.addEventListener("pointercancel",end)}
 /* 新增：打字按 Enter 就好，沒有別的欄位。游標留著，可以接著記下一件 */
