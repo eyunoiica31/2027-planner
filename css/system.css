@@ -604,7 +604,6 @@ img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{tr
 .ch.thr{width:12.5%;height:12.5%;margin:-6.25% 0 0 -6.25%}
 .ch.on{scale:1.28;z-index:3}
 .ch:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--radius)}
-.ch.fresh{animation:thread .9s cubic-bezier(.3,1.25,.5,1) both}
 @keyframes thread{0%{opacity:0;translate:0 -90px;scale:1.9;rotate:-50deg}45%{opacity:1}100%{translate:0 0;scale:1;rotate:0deg}}
 .brace-c{position:absolute;inset:30%;display:grid;place-content:center;justify-items:center;text-align:center;gap:var(--space-1)}
 .brace-c b{font-size:var(--display);font-weight:600;line-height:1;letter-spacing:-.03em}
@@ -618,7 +617,6 @@ img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{tr
 .loose span{font-size:var(--caption);line-height:1.5}
 .loose button:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--radius)}
 .conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-@media(prefers-reduced-motion:reduce){.ch.fresh{animation:none}}
 /* 首頁和年份：淺色紙上撒彩色紙片 */
 .hero{background:var(--pal-seashell)!important;color:var(--ink)!important}
 
@@ -744,16 +742,13 @@ img.bst{display:block;height:auto}.lgr img.bst{margin-right:1px}.rate img.bst{tr
 .sf{position:relative;display:block}.sf>img.bst{opacity:.26;filter:grayscale(.5)}.sf>span{position:absolute;inset:0}.sf img.bst{margin:0}
 @media(max-width:359px){.logf .rate{padding:8px;gap:4px}.rn{padding:0 4px;gap:2px}.rn input{width:32px;font-size:18px}}
 /* 手鍊轉得動：整圈轉，墜子從扣環的地方晃。影子畫在圖上，晃的時候不用重算 */
-.spun{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.spun.live{cursor:grabbing}
-.spun .brace{transform:rotate(var(--rot,0deg))}.spun.live .brace,.spun.live .ch img{will-change:transform}
-.spun .ch{filter:none}.spun .ch img{filter:drop-shadow(0 3px 3px rgb(40 30 20/.3))}
-.spun .ch:not(.thr) img{transform-origin:50% 14%;transform:rotate(calc(var(--sw,0deg)*var(--f,1)))}
-.spun .ch:nth-child(3n){--f:.78}.spun .ch:nth-child(3n+1){--f:1.16}
 /* 拿起來看的墜子 */
-.look{display:grid;justify-items:center;text-align:center;gap:var(--space-2);padding-bottom:var(--space-1)}
-.turn{width:min(100%,336px);aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:var(--radius);background:radial-gradient(ellipse 34% 5% at 50% 97%,rgb(60 40 20/.2),transparent)}.turn:active{cursor:grabbing}.turn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.turn img,.turn canvas{display:block;width:100%;height:100%;object-fit:contain}.turn img{padding:12%}
-.look p{margin:0;font-size:var(--body);font-weight:600;line-height:1.5;max-width:28ch;text-wrap:balance}
+/* 立體手鍊：畫布比手鍊大一圈，放大時一路鋪到畫面邊 */
+.b3{position:absolute;inset:-16px -8px;width:calc(100% + 16px);height:calc(100% + 32px);touch-action:none;cursor:grab;outline-offset:-4px;opacity:0;transition:opacity .35s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-mask:linear-gradient(transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.b3:active{cursor:grabbing}.b3:focus{outline:0}.b3:focus-visible{outline:2px solid var(--ink)}
+.ok>.b3{opacity:1}.wait .brace,.ok .brace{visibility:hidden}
+.b3h{display:grid;place-items:center;height:44px;margin:0}.b3h>*{grid-area:1/1;transition:opacity .25s}.b3h span{font-size:var(--caption);line-height:1.5}.b3h .off{opacity:0;pointer-events:none;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.b3,.b3h>*{transition:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* 月份主題：在 <html> 設 data-theme="m05"，網站用在月和週的頁面 */
 [data-theme=m01]{--primary:var(--m01-primary);--aux:var(--m01-aux);--block:var(--m01-aux);--on:var(--ink);--g:#808bc5;--f:var(--ink);--fi:var(--bg)}
