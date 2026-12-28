@@ -128,8 +128,8 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .pp header{display:flex;align-items:center;justify-content:space-between}.pp header b{font-weight:600}
 .pp>.btn{justify-self:center}
 .pp .btn.quiet{color:var(--ink)}
-.pg{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:2px 0}.pg.wd{font-size:var(--caption);text-align:center;color:var(--ink-2)}
-.po{min-height:44px;width:100%;border-radius:999px;text-align:center;transition:background .2s}.pg[style*="--k:7"] .po{width:44px;max-width:100%;justify-self:center}
+.pgr{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:2px 0}.pgr.wd{font-size:var(--caption);text-align:center;color:var(--ink-2)}
+.po{min-height:44px;width:100%;border-radius:999px;text-align:center;transition:background .2s}.pgr[style*="--k:7"] .po{width:44px;max-width:100%;justify-self:center}
 @media(hover:hover){.po:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}.po.is-hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .po[aria-pressed=true]{background:var(--primary);color:var(--bg);font-weight:600}
 .po:active,.po.is-active{opacity:.6}
@@ -444,7 +444,7 @@ button.tick::before{content:none}
 .ci{transform:rotateY(180deg);background:var(--bc)}
 /* 紙：切成條翻過去 */
 .lf{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
-.st{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.rdr .st{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
 .fc,.bc{position:absolute;left:0;top:0;height:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fc>div{position:absolute;top:0;height:100%}.bc{background:var(--t-rough) var(--pp);transform:rotateY(180deg)}
 .fc>i,.bc>i{position:absolute;inset:0;background:#2a2018;opacity:0}
@@ -602,14 +602,16 @@ button.tick::before{content:none}
 .t-title,.t-heading{font-family:var(--font-head)}
 :root{--font-head:"Bricolage Grotesque",var(--font-sans)}
 /* 沒有事項時的小物件 */
-.none{display:grid;justify-items:center;gap:var(--space-1);padding:var(--space-4) var(--space-3);text-align:center;color:var(--ink-2)}
-.none p{margin:0;max-width:24ch}.thing{width:128px;height:128px;display:block}
+/* 空的一行：跟事項同一個位置，珠子只剩壓在紙上的凹痕 */
+.none{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:52px;margin:0;font-size:var(--heading);line-height:1.4;color:var(--ink-2)}
+.blk.dne .txt{font-weight:400;color:var(--ink-2);display:block}.blk.dne .txt>span{background:linear-gradient(currentColor,currentColor) 0 54%/100% 1.5px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}.blk.dne .tick i{opacity:.45}.blk.dne .txt:active{opacity:1}@media(hover:hover){.blk.dne .txt:hover{text-decoration:none}}
+.none i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 1.5px 3px rgb(70 48 24/.42),inset 0 -1px 1px rgb(255 255 255/.7),0 1px 0 rgb(255 255 255/.8)}
 /* 打勾：把字畫掉。圓點淡掉，線從左畫到右 */
 .tick i svg{display:none}
 .blk .txt,.task .txt,.dn .txt{text-decoration:none}
 .struck,.blk.go .txt>span,.task.done .txt>span,.dn .txt>span{background:linear-gradient(currentColor,currentColor) 0 54%/100% 1.5px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .blk.go .txt>span{animation:strike .35s ease-out both}@keyframes strike{from{background-size:0 1.5px}}
-.blk.go{transform:none;opacity:1}.blk.go .txt{opacity:.6}.blk.go .tick i{opacity:.35;transform:scale(.8)}.blk.off{transform:translateY(-32px);opacity:0}
+.blk.go{transform:none;opacity:1}.blk.go .txt{opacity:.6}.blk.go .tick i{opacity:.35;transform:scale(.8)}.blk.off{transform:translateY(16px);opacity:0}
 .task.done .txt,.dn .txt{color:var(--ink-2)}.task.done .tick i{opacity:.45}
 .dn{grid-template-columns:minmax(0,1fr) 44px}
 .bk-t{color:color-mix(in srgb,var(--ink) 48%,var(--bg))}
