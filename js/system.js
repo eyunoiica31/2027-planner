@@ -56,6 +56,8 @@ function dotDay(cv,opt){opt=opt||{};const x=cv.getContext("2d"),N=365;let W=0,H=
 /* Bingo 上方的五顆球，對齊下面五欄 */
 const bingoHead=()=>`<svg class="balls" viewBox="0 0 500 100" aria-hidden="true"><defs><radialGradient id="puff" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>${[..."BINGO"].map((c,i)=>`<g class="b${i}"><circle cx="${50+i*100}" cy="50" r="44"/><circle class="pf" cx="${50+i*100}" cy="50" r="44"/><text x="${50+i*100}" y="73" text-anchor="middle">${c}</text></g>`).join("")}</svg>`;
 /* 照片拼貼：r 是每張的高寬比。先算出剛好拼滿的格子，再照 fit [放大, 往左比例, 往上比例, 疊放順序] 放大錯開，互相疊到邊。照片不裁切。over 是貼紙和字卡 [哪張, 左, 上, 寬]。回傳 [左, 上, 寬, 高, 順序]，單位是板寬的 1% */
+/* Bingo 格子的字：小標在上，大字在下。三個字元以內的英數用最大級，單位縮小，其他用標題級 */
+const bingoText=(big,small)=>{const m=/^([\d.]+)\s*([^\d.\s]{1,2})$/.exec(big),n=m?m[1]:big;return`<span>${esc(small)}</span><b${/^[\x21-\x7e]{1,3}$/.test(n)?' class="n"':""}>${esc(n)}${m?`<small>${esc(m[2])}</small>`:""}</b>`};
 const collage=(B,r)=>{const P=[],over=new Set(B.over.map(o=>o[0]));let y0=0;B.cols.forEach(h=>{const S=h.map(c=>c.reduce((a,i)=>a+r[i],0)),H=100/S.reduce((a,s)=>a+1/s,0);let x=0;h.forEach((c,j)=>{const w=H/S[j];let y=y0;c.forEach(i=>{const[s,a,b,z]=B.fit[i],t=w*r[i];P[i]=[x-(s-1)*w*a,y-(s-1)*t*b,w*s,t*s,z];y+=t});x+=w});y0+=H});
  B.over.forEach(([i,x,y,w,z=80])=>{P[i]=[x,y*y0/100,w,w*r[i],z]});return{P,H:y0,over}};
 /* 十二張月份主視覺，會動。art(x,w,h,P,t)：P = {bg,ink,primary,aux,a1,a2,a3,g 底色}，t = 開場後幾秒。底圖要鋪滿整頁的月份寫在 BACK */
@@ -238,5 +240,5 @@ const glass=el=>{if(!window.chrome||!CSS.supports("backdrop-filter","url(#a)"))r
   s.innerHTML=`<svg width="0" height="0"><filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="b" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;document.body.append(s)}
  el.style.backdropFilter=`url(#${id}) saturate(1.8)`};
 
-window.Y27={icon,MN,DN,md,glass,picker,CATS,dotYear,dotDay,bingoHead,collage,monthCover,monthPoster,monthCal,weekDone,weekHead,yearCal,weekNo,weekMonth,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
+window.Y27={icon,MN,DN,md,glass,picker,CATS,dotYear,dotDay,bingoHead,bingoText,collage,monthCover,monthPoster,monthCal,weekDone,weekHead,yearCal,weekNo,weekMonth,addDays,dow,toT,toKey,esc,monthOf,MONTHS,DIGITS};
 })();
