@@ -37,7 +37,7 @@ const block=t=>`<li class="blk" data-c="${esc(t.c||"study")}"><button class="tic
 const adder=(id,l)=>`<form class="add big" data-add="${id}"><input class="input" aria-label="${l}" placeholder="${l}" maxlength="200" autocomplete="off" enterkeyhint="done"><button class="btn icon" aria-label="Add">${I.plus}</button></form>`;
 const goalRow=g=>`<li><button data-goal="${g.i}"><span class="${g.d?"done":""}">${esc(g.text||"Not written yet")}</span><small>${g.goal&&!g.d?`${g.n} / ${g.goal}`:MN[g.m-1].slice(0,3)}</small></button></li>`;
 const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-d","data-tick","data-edit","data-goal","data-ungoal"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
-const seg=p=>`<div class="wrap" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bingo"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav></div>`;
+const seg=(p,x="")=>`<div class="wrap${x?" segx":""}" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bingo"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav>${x}</div>`;
 /* 做完的一件事，最右邊放回去 */
 const back=t=>`<button class="bk-t" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungoal="${t.goal}"`} aria-label="Put back: ${esc(t.t)}">${S("undo",16)}</button>`;
 const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}"><span class="tick"><i>${I.check}</i></span><button class="txt" ${t.id?`data-edit="${esc(t.id)}"`:`data-goal="${t.goal}"`}>${esc(t.t)}</button>${back(t)}</li>`;
@@ -85,7 +85,7 @@ const P={
  bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-4)"><section class="sec bg"><div><h1 class="t-title">2027 Bingo</h1><div class="stat" id="bstat" style="margin-top:var(--space-2)"></div></div><div class="card-b">${Y27.bingoHead()}<div class="bingo big" id="board"></div></div></section></div>`,
   fill(){const g=goals(),w=LINES.filter(l=>l.every(i=>g[i].d)),win=new Set(w.flat());part("bstat",`<p><span class="count">${g.filter(x=>x.d).length}</span><br><span class="t-caption">of 25 done</span></p><p><span class="count">${w.length}</span><br><span class="t-caption">${w.length===1?"line":"lines"}</span></p>`);
    part("board",g.map(x=>`<button class="sq${x.d?" done":""}${win.has(x.i)?" win":""}" data-goal="${x.i}" aria-label="${esc(x.text)}${x.d?", done":""}"><b>${esc(x.big)}</b><span>${x.goal&&!x.d&&x.n?`${x.n} / ${x.goal}`:esc(x.small)}</span></button>`).join(""))}},
- vision:{shell:()=>seg("vision")+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div><div class="visb"><p class="t-caption">Tap a photo to change it</p><button class="btn" data-arr id="arrb">Arrange</button><button class="btn second" data-png>Save PNG</button><button class="btn second" data-ph="next">Add photos</button></div></div>`,
+ vision:{shell:()=>seg("vision",`<button class="btn second icon" data-arr id="arrb" aria-label="Arrange photos">${S("move")}</button>`)+`<div class="wrap" style="padding-top:var(--space-2)"><h1 class="vh">Vision board</h1><div class="vision" id="vis"></div></div>`,
   fill(){const L=board(),bg=!!L.own;$("#vis").style.cssText=`aspect-ratio:100/${L.H}${bg?";background:var(--pal-seashell)":""}`;part("vis",boardHTML(L));$("#arrb").hidden=!L.any}}
 };
 /* ---- 換頁 ---- */
@@ -184,7 +184,7 @@ const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
- else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if("arr"in d)arrange();else if("png"in d)savePNG(board(),b);else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
+ else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)editGoal(+d.goal);else if("arr"in d)arrange();else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
  else if(d.d&&page==="month")openWeek(d.d);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */
