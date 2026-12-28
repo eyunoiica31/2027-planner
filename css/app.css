@@ -11,8 +11,8 @@ h1,h2,h3,p{margin:0}
 .bar h1{font-size:var(--title);font-weight:600;line-height:1.3;letter-spacing:-.01em}
 .bar nav{flex:none;display:flex;gap:var(--space-1)}
 
-.wd-c{scroll-margin-top:16px}
-.hero,.wh{height:302px;margin-top:var(--space-2)}.wh{height:152px}
+
+.hero{height:302px;margin-top:var(--space-2)}
 .hero{background:var(--primary);color:var(--bg);position:relative}
 .hero canvas{width:100%;height:100%;display:block}
 .hero footer{position:absolute;left:0;bottom:0;pointer-events:none;display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:end;justify-content:space-between;padding:var(--space-2)}
@@ -64,7 +64,7 @@ dialog .seg{width:100%}.sh .glass{box-shadow:var(--glass-edge)}
 .stack{align-content:start}
 dialog .row .warn{color:var(--pal-red)}
 .edge+.daily{padding-top:var(--space-2)}.daily{display:grid;gap:var(--space-2)}.daily>*{min-width:0}.daily .add.big{margin:0}.daily .empty{padding:var(--space-3) var(--space-1)}
-.wgoal{padding-top:var(--space-4)}.stack .add.big{margin:0}.wgoal .sec{padding-bottom:var(--space-4)}#mgoals .goals{margin-top:var(--space-2)}.mgoal,.wgoal .stack{gap:var(--space-2)}
+.stack .add.big{margin:0}#mgoals .goals{margin-top:var(--space-2)}
 
 
 .hero canvas{height:calc(100% - 40px)}.hero footer{padding-bottom:12px}.hero br{display:none}
@@ -76,8 +76,8 @@ dialog .row .warn{color:var(--pal-red)}
 #gnone{margin-bottom:var(--space-4)}#gnone .input[hidden],#bsec[hidden]{display:none}#gnone .input{background:var(--bg)}
 /* 電腦也是手機大小：430px 一欄置中，固定在畫面上的東西跟著這一欄 */
 @media(min-width:520px){
- html,html:has(body.poster){background:var(--pal-seashell);--side:calc(50% - 215px)}
- body,body.poster{position:relative;width:430px;min-height:100dvh;box-sizing:border-box;margin-inline:auto}
+ html{background:var(--pal-seashell);--side:calc(50% - 215px)}
+ body{position:relative;width:430px;min-height:100dvh;box-sizing:border-box;margin-inline:auto}
  #nav,.rdr{left:var(--side);right:var(--side)}
  #toast{left:calc(var(--side) + var(--space-2));right:calc(var(--side) + var(--space-2))}
  dialog{width:430px;max-width:430px;margin-inline:auto}
@@ -86,7 +86,7 @@ dialog .row .warn{color:var(--pal-red)}
 
 /* 書架頁：標題列、下面兩張目標 */
 .shtop{display:flex;justify-content:space-between;align-items:center;padding:var(--space-1) 0}.shtop h1{margin:0}
-.prow{justify-content:space-between}
+
 .dayhero h1 small{display:block;font-size:var(--body);font-weight:500;line-height:1.5;letter-spacing:0}
 
 /* 手鍊頁 */

@@ -2,18 +2,17 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],{esc,addDays,dow,pad}={pad:n=>String(n).padStart(2,"0"),...Y27};
 const main=$("#main"),dlg=$("#dlg");
 const localKey=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-let today=localKey(),page="",month=1,week="",sel="",dots=null,cover=null,lastG="bingo",seen=false,on=0,draft="",skip=false,sel1=-1;
+let today=localKey(),page="",dots=null,lastG="bingo",seen=false,on=0,draft="",skip=false,sel1=-1;
 const clampW=k=>k<"2026-12-21"?"2026-12-21":k>"2027-12-27"?"2027-12-27":k,monday=k=>clampW(addDays(k,-dow(k)));
-const LIM={min:"2026-12-21",max:"2028-01-02"},clampD=k=>k<LIM.min?LIM.min:k>LIM.max?LIM.max:k;
+const LIM={min:"2026-12-21",max:"2028-01-02"};
 const nowM=()=>today<"2027-01-01"?1:today>"2027-12-31"?12:+today.slice(5,7);
 const S=Y27.icon;
 const I={check:S("check",14),plus:S("plus"),prev:S("left"),next:S("right")};
-const{md,MN,DN}=Y27,goalsN=n=>n+(n===1?" goal":" goals"),days=n=>n+(n===1?" day":" days");
+const{md,MN,DN}=Y27;
 /* ---- 讀資料 ---- */
-/* 待辦 {t 內容, s 範圍 d 日 w 週 m 月, k 哪一天（週一、月份）, c 顏色, d 完成日, o 排序}。
+/* 待辦 {t 內容, s 固定是 d, k 哪一天, c 顏色, d 完成日, o 排序}。
    日的事只能從首頁記，沒做完就一直留在今天；打勾以後歸到完成那天 */
 const get=id=>store.tasks.get(id),byO=(a,b)=>(a.o||0)-(b.o||0),all=()=>[...store.tasks].map(([id,t])=>({id,...t}));
-const list=(s,k)=>all().filter(t=>t.s===s&&t.k===k).sort(byO);
 const open0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k<=today).sort(byO),next0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k>today).sort(byO);
 const did=()=>[...all().filter(t=>t.d),...goals().filter(g=>g.d).map(g=>({goal:g.i,t:g.text,d:g.d,o:0}))].sort(byO);
 const goal=i=>{const g=GOALS[i],o=store.goals.get("g"+i)||{};return{i,big:o.b||g[0],small:o.b||o.l?o.l||"":g[1],text:o.t||g[2],cat:o.c||g[3],m:o.m||g[4],goal:o.g??(g[5]||0),n:o.n||0,d:o.d||"",at:o.at||0}};
@@ -29,30 +28,14 @@ let toastT;const toast=(msg,undo)=>{const t=$("#toast");t.innerHTML=`<span></spa
 store.onNote=m=>{const n=$("#note");n.textContent=m;n.hidden=!m};
 /* ---- 小元件 ---- */
 const rel=k=>k===today?"Today":k===addDays(today,1)?"Tomorrow":k===addDays(today,-1)?"Yesterday":DN[dow(k)].slice(0,3)+", "+md(k);
-/* 打勾那排：週和月的目標、每天做過的事。做過的事只有年度目標沒有勾選框 */
-const row=t=>`<li class="task${t.d?" done":""}">${t.id?`<button class="tick" data-tick="${esc(t.id)}" aria-pressed="${!!t.d}" aria-label="Done: ${esc(t.t)}"><i></i></button><button class="txt" data-edit="${esc(t.id)}">`:`<span class="tick"><i></i></span><button class="txt" disabled>`}<span>${esc(t.t)}</span></button></li>`;
-const rows=(x,e)=>x.length?`<ul class="tasks">${x.map(row).join("")}</ul>`:e?`<p class="empty">${e}</p>`:"";
 /* 首頁的一件事：一顆點和一行字 */
 const block=t=>`<li class="blk" data-c="${esc(t.c||"study")}"><button class="tick" data-tick="${esc(t.id)}" aria-pressed="false" aria-label="Done: ${esc(t.t)}"><i></i></button><button class="txt" data-edit="${esc(t.id)}"><span>${esc(t.t)}</span>${t.k<today?`<small>From ${rel(t.k).replace(/^Y/,"y")}</small>`:""}</button></li>`;
 /* 今天做完的：留在清單最下面，再點一次圓點就放回去 */
 const dblock=t=>`<li class="blk dne" data-c="${esc(t.c||"study")}"><button class="tick" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungoal="${t.goal}"`} aria-pressed="true" aria-label="Put back: ${esc(t.t)}"><i></i></button><span class="txt"><span>${esc(t.t)}</span></span></li>`;
 const adder=(id,l)=>`<form class="add big" data-add="${id}"><input class="input" aria-label="${l}" placeholder="${l}" maxlength="200" autocomplete="off" enterkeyhint="done"><button class="btn icon" aria-label="Add">${I.plus}</button></form>`;
 const goalRow=g=>`<li><button data-goal="${g.i}" aria-pressed="${!!g.d}" data-k="${g.cat}"${g.d?" data-on":""}><i class="bead"></i><span class="${g.d?"done":""}">${esc(g.text||"Not written yet")}</span><small>${g.goal&&!g.d?`${g.n} / ${g.goal}`:MN[g.m-1].slice(0,3)}</small></button></li>`;
-const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-d","data-tick","data-edit","data-goal","data-ungoal","data-bingo","data-charm"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
+const part=(id,h)=>{const e=document.getElementById(id);if(e&&e._h!==h){e._h=h;const f=e.contains(document.activeElement)&&document.activeElement,q=f&&["data-tick","data-edit","data-goal","data-ungoal","data-bingo","data-charm"].map(a=>f.hasAttribute(a)&&`[${a}="${CSS.escape(f.getAttribute(a))}"]`).find(Boolean);e.innerHTML=h;if(q)$(q,e)?.focus({preventScroll:true})}};
 const seg=p=>`<div class="wrap" style="padding-top:var(--space-2)"><nav class="seg" aria-label="Year goals">${[["bingo","Bracelet"],["vision","Vision"],["list","List"]].map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':""}>${x[1]}</a>`).join("")}</nav></div>`;
-/* 做完的一件事，最右邊放回去 */
-const back=t=>`<button class="bk-t" ${t.id?`data-tick="${esc(t.id)}"`:`data-ungoal="${t.goal}"`} aria-label="Put back: ${esc(t.t)}">${S("undo",16)}</button>`;
-const dRow=t=>`<li class="dn" data-c="${esc(t.c||"")}">${t.id?`<button class="txt" data-edit="${esc(t.id)}"><span>${esc(t.t)}</span></button>`:`<span class="txt"><span>${esc(t.t)}</span></span>`}${back(t)}</li>`;
-/* 手機打開就看得到整個月：先排日期，剩下的高度全給海報；不夠高時日期格縮小一點 */
-const pageY=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
-const fitMonth=()=>{const pt=$(".ptop"),mc=$("#mcal .mc");let top=326,y=0;if(true){y=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0;const room=()=>innerHeight-$("#nav").offsetHeight-8-(pageY(mc)+mc.offsetHeight-pageY(pt)-pt.offsetHeight)-pageY(pt);let H=room();if(H<200+y){mc.classList.add("tight");H=room()}H=Math.round(Math.max(132+y,Math.min(360+y,H)));pt.style.height=H+"px";top=pageY(pt)+H}else pt.style.height="";
- if(!cover){cover=Y27.monthPoster($("#cover"),{m:month,top,y});cover.top=top}else if(cover.top!==top){cover.update({top,y});cover.top=top}};
-new ResizeObserver(()=>{if(page==="month"&&cover)fitMonth()}).observe($("#note"));
-main.addEventListener("click",e=>{if(e.target.closest(".ptop")&&cover)cover.play()});
-let vw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==vw){vw=innerWidth;if(page==="month")P.month.fill()}});
-/* 週、月、年都從書架進來，左邊一顆返回，右邊換前後。沒有切換列 */
-const bar=(v,q,n)=>`<div class="prow"><a class="btn second icon glass" href="#books" aria-label="Back to the shelf">${S("left",20)}</a>${v?`<nav class="tg glass" aria-label="Change ${v}"><button class="btn quiet icon" data-go="${q}" aria-label="Previous ${v}"${q?"":" disabled"}>${S("left",20)}</button><button class="btn quiet icon" data-go="${n}" aria-label="Next ${v}"${n?"":" disabled"}>${S("right",20)}</button></nav>`:""}</div>`;
-
 /* 獨立網站還沒有目標時，手鍊和 List 最上面先放匯入 */
 const gNone=()=>window.Y27_APP?`<section class="vnone" id="gnone" hidden><h2 class="t-title">No goals on this device</h2><p>Copy your goals text, then tap Paste goals.</p><button class="btn" data-paste>Paste goals</button><label class="btn second filebtn"><input class="vh" data-imp type="file" accept=".json,application/json">Import file</label><input class="input" id="gn-p" data-pastebox type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste here" aria-label="Paste goals" hidden></section>`:"";
 const noGoals=()=>{const e=$("#gnone"),x=!!e&&!store.goals.size;if(e)e.hidden=!x;return x};
@@ -73,20 +56,7 @@ const P={
  list:{shell:()=>seg("list")+`<div class="wrap" style="padding-top:var(--space-4)">${gNone()}<section class="sec"><div><h1 class="t-title">Year goals</h1><p id="ycount"></p></div><div class="cols goalcols" id="ygoals"></div></section>${window.Y27_APP?`<section class="sec"><div><h2 class="t-title">Backup</h2><p class="t-caption">Your data lives only on this device. Export a copy before you switch phones or clear your browser.</p></div><div class="bk"><button class="btn second" data-bk="out">Export</button><label class="btn second filebtn"><input class="vh" id="bk-in" data-imp type="file" accept=".json,application/json">Import file</label></div><input class="input" id="bk-p" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste a backup here" aria-label="Paste a backup"></section>`:""}</div>`,
   fill(){const g=goals();noGoals();part("ycount",`${g.filter(x=>x.d).length} / 25 done`);
    part("ygoals",["Work","Language","World","Money","Life"].map(c=>{const x=g.filter(y=>y.cat===c).sort((a,b)=>a.m-b.m);return`<section data-k="${c}"><h3 class="lab">${c}</h3><ul class="goals">${x.map(goalRow).join("")}</ul></section>`}).join(""))}},
- month:{shell:()=>`<canvas class="cover" id="cover"></canvas>
-  <div class="wrap"><h1 class="vh">${MN[month-1]}</h1><div class="ptop" data-swipe="month"></div>${bar("month",month<2?"":"month-"+(month-1),month>11?"":"month-"+(month+1))}
-  <div id="mcal" data-swipe="month"></div>
-  <section class="stack mgoal"><h2 class="t-title">Goals for ${MN[month-1]}</h2>${adder("m|2027-"+pad(month),"Add a goal for "+MN[month-1])}<div id="monl"></div><button class="btn quiet" id="mvm" data-move="m">Move unfinished to next month</button></section><section id="mgs" style="padding-top:var(--space-3)"><h2 class="t-heading">Year goals due in ${MN[month-1]}</h2><div id="mgoals"></div></section></div>`,
-  fill(){const p="2027-"+pad(month);
-   part("mcal",Y27.monthCal(month,{today,lanes:true?1:2,tasks:did().filter(t=>t.d.startsWith(p)).map(t=>({t:t.t,k:t.d,c:t.c,o:t.o}))}));fitMonth();
-   const ms=list("m",p);part("monl",rows(ms));$("#mvm").hidden=month>11||!ms.some(t=>!t.d);
-   const g=goals().filter(x=>x.m===month);$("#mgs").hidden=!g.length;part("mgoals",`<ul class="goals">${g.map(goalRow).join("")}</ul>`)}},
- week:{shell(){const e=addDays(week,6),a=+week.slice(5,7),b=+e.slice(5,7),p=week<="2026-12-21"?"":"week-"+addDays(week,-7),n=week>="2027-12-27"?"":"week-"+addDays(week,7);return`
-  <div class="wrap"><div data-swipe="week">${Y27.weekHead(week,`${md(week)} to ${a===b?+e.slice(8):md(e)}`)}</div>${bar("week",p,n)}</div>
-  <div class="wrap wgoal"><section class="sec"><h2 class="t-title">Goals this week</h2><div class="stack">${adder("w|"+week,"Goal for this week")}<div id="weekl"></div><button class="btn quiet" id="mvw" data-move="w">Move unfinished to next week</button></div></section>
-  <section class="sec"><h2 class="t-title">Done</h2><div id="wdone"></div></section></div>`},
-  fill(){const h=did();part("wdone",Y27.weekDone(week,{today,items:k=>h.filter(t=>t.d===k),row:dRow}));const w=list("w",week);part("weekl",rows(w));$("#mvw").hidden=week>="2027-12-27"||!w.some(t=>!t.d)}},
- /* 手鍊：達成一個目標就串一個墜子上去。sel 是正在看的那顆 */
+ /* 手鍊：達成一個目標就串一個墜子上去。sel1 是正在看的那顆 */
  bingo:{shell:()=>seg("bingo")+`<div class="wrap" style="padding-top:var(--space-2)">${gNone()}<section id="bsec"><h1 class="vh">2027 charm bracelet</h1><div class="bwrap"><div id="brace"></div><div class="brace-c" id="bmid" aria-live="polite"></div></div><h2 class="t-heading" id="lhead"></h2><ul class="loose" id="loose"></ul></section></div>`,
   fill(){$("#bsec").hidden=noGoals();const g=goals(),on=g.filter(x=>x.d).sort((a,b)=>(a.at||0)-(b.at||0)||a.d.localeCompare(b.d)||a.i-b.i),off=g.filter(x=>!x.d),s=g[sel1];if(s&&!s.d)sel1=-1;
    part("brace",Y27.bracelet(on.map(x=>x.i),25,sel1));$$("#brace [data-charm]").forEach(b=>{const x=g[+b.dataset.charm];b.setAttribute("aria-label",(x.text||"Goal")+", done")});
@@ -120,14 +90,10 @@ const editLog=(kind,id)=>{const v=id?store.meta.get(id):null;if(id&&!v)return;co
 const showBook=arg=>{const k=/^202[67]-\d\d-\d\d$/.test(arg)?arg:"",m=k?k<"2027"?1:+k.slice(5,7):+arg;if(!(m>=1&&m<=12))return;if(book)return;const from=()=>$(`.spn[data-book="${m}"] .sp`);main.inert=$("#nav").inert=true;book=Y27.openBook({m,from,today,day:bookDay,log:logs,canLog:m=>m<=nowM()||today>="2027-12-31",year:k=>{const g=auto(k)[0];return g?`${g.n} / ${g.goal}`:String(logs(k).length)},goal:Y27.bookDays(m).includes(k)?k:"",onBack:()=>go("books")})};
 const shutBook=()=>{const b=book;if(!b)return;main.inert=$("#nav").inert=false;b.close().then(()=>{if(book===b)book=null;$(`.spn[data-book="${b.m}"]`)?.focus({preventScroll:true})})};
 const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p,...r]=location.hash.slice(1).split("-");const arg=r.join("-");
- if(p==="book"&&page==="books"){showBook(arg);return}if(p==="books"&&page==="books"&&book){shutBook();return}if(book){book.kill();book=null;main.inert=$("#nav").inert=false}const want=p==="book"?arg:"";if(want)p="books";if(p==="goals")p=lastG;if(p==="cal"||p==="year")p="books";if(!P[p])p="today";
- if(p==="month")month=/^([1-9]|1[0-2])$/.test(arg)?+arg:nowM();
- if(p==="week")week=monday(/^202[67]-\d\d-\d\d$/.test(arg)&&!isNaN(Y27.toT(arg))?arg:today);
- page=p;dots=cover=null;const th=p==="month"?month:p==="week"?Y27.weekMonth(week):p==="today"?+today.slice(5,7):0,tab={week:"books",month:"books",bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
+ if(p==="book"&&page==="books"){showBook(arg);return}if(p==="books"&&page==="books"&&book){shutBook();return}if(book){book.kill();book=null;main.inert=$("#nav").inert=false}const want=p==="book"?arg:"";if(want)p="books";if(p==="goals")p=lastG;if(["cal","year","month","week"].includes(p))p="books";if(!P[p])p="today";
+ page=p;dots=null;const th=p==="today"?+today.slice(5,7):0,tab={bingo:"goals",vision:"goals",list:"goals"}[p]||p;if(tab==="goals"){lastG=p;document.body.dataset.theme=p==="vision"?"vision":"bingo"}else if(th)document.body.dataset.theme="m"+pad(th);else delete document.body.dataset.theme;
  $$("#nav a[data-p]").forEach(a=>a.dataset.p===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- document.body.classList.toggle("poster",p==="month");main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);$$(".tg.glass").forEach(Y27.glass);if(p==="week"&&sel>=week&&sel<=addDays(week,6)&&true)$(`.wd-c[data-d="${sel}"]`)?.scrollIntoView();sel="";if(want)setTimeout(()=>page==="books"&&showBook(want),700)};
-/* 從月曆點一天，進到那天（或那一週） */
-const openWeek=k=>{sel=k;go("week-"+monday(k))};
+ main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);if(want)setTimeout(()=>page==="books"&&showBook(want),700)};
 let q=0;store.onChange=()=>{if(!page||q)return;q=requestAnimationFrame(()=>{q=0;P[page].fill()})};
 /* ---- 對話框 ---- */
 const sheet=(title,body,buttons,save,ok="Save")=>{dlg.innerHTML=`<form><header class="sh"><button type="button" class="btn second icon glass" data-close aria-label="Cancel">${S("x")}</button><h2 id="dt"></h2><button class="btn icon ok" aria-label="${ok}">${S("check")}</button></header>${body}${buttons?`<div class="row">${buttons}</div>`:""}</form>`;$("#dt").textContent=title;$("form",dlg).onsubmit=e=>{e.preventDefault();if(save()!==false)dlg.close()};dlg.showModal()};
@@ -181,18 +147,14 @@ const dayPhoto=(k,n)=>{const S3=daySlots(k),id=S3[n],v=id&&store.vision.get(id),
    if(!ok)return toast("Couldn’t add that photo. Try a JPG or PNG.");toast(all.length>to.length?`Added ${ok}. A day holds 3 photos.`:ok<fs.length?`Added ${ok} of ${fs.length}`:ok>1?`${ok} photos added`:"Photo added",()=>was.slice(0,ok).forEach(([x,o])=>store.save("vision",x,o)))};f.click()},free=()=>S3.filter(x=>!ph(store.vision.get(x)||{}));
  if(!v){const t=free();return t.length&&pick(t)}
  sheet("Photo for "+md(k),"",`${free().length?'<button type="button" class="btn second" id="f-more">Add another</button>':""}<button type="button" class="btn second" id="f-ch">Replace this one</button><button type="button" class="btn quiet" id="f-del">Remove photo</button>`,()=>{});if($("#f-more"))$("#f-more").onclick=()=>{dlg.close();pick(free())};$("#f-ch").onclick=()=>{dlg.close();pick([id])};$("#f-del").onclick=()=>{dlg.close();store.save("vision",id,null);toast("Photo removed",()=>store.save("vision",id,v))}};
-const moveLeft=s=>{const c=s==="m"?list("m","2027-"+pad(month)):list("w",week),o=c.filter(t=>!t.d);o.forEach(t=>put(t.id,{...t,k:t.s==="m"?"2027-"+pad(month+1):addDays(t.k,7)}));toast(`${goalsN(o.length)} moved to next ${s==="m"?"month":"week"}`,()=>o.forEach(t=>put(t.id,t)))};
 /* ---- 事件 ---- */
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}else if(d.go)go(d.go);
- else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)tapGoal(+d.goal,b);else if(d.bingo)stampGoal(+d.bingo,b);else if(d.charm){/* 墜子會疊在一起：選中心離手指最近的那顆 */const c=e.clientX?$$("[data-charm]").map(x=>{const r=x.getBoundingClientRect();return[Math.hypot(r.x+r.width/2-e.clientX,r.y+r.height/2-e.clientY),+x.dataset.charm]}).sort((a,b)=>a[0]-b[0])[0][1]:+d.charm;sel1=sel1===c?-1:c;P.bingo.fill()}else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();else if(d.move)moveLeft(d.move);
- else if(d.d&&page==="month")openWeek(d.d);else if("paste"in d)pasteIn();else if(d.book)go("book-"+d.book);else if(d.photo)dayPhoto(d.photo,d.slot);else if(d.gym)gym(d.gym);else if(d.newlog)editLog(d.newlog);else if(d.log)editLog("",d.log);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
+ if(b.id==="add")openNew();else if(d.on){on=+d.on;P.today.fill()}
+ else if(d.tick)tick(d.tick,b);else if(d.ungoal)unGoal(+d.ungoal);else if(d.edit)editTask(d.edit);else if(d.goal)tapGoal(+d.goal,b);else if(d.bingo)stampGoal(+d.bingo,b);else if(d.charm){/* 墜子會疊在一起：選中心離手指最近的那顆 */const c=e.clientX?$$("[data-charm]").map(x=>{const r=x.getBoundingClientRect();return[Math.hypot(r.x+r.width/2-e.clientX,r.y+r.height/2-e.clientY),+x.dataset.charm]}).sort((a,b)=>a[0]-b[0])[0][1]:+d.charm;sel1=sel1===c?-1:c;P.bingo.fill()}else if(d.ph)editPhoto(d.ph==="next"?-1:+d.ph);else if("close"in d)dlg.close();
+ else if("paste"in d)pasteIn();else if(d.book)go("book-"+d.book);else if(d.photo)dayPhoto(d.photo,d.slot);else if(d.gym)gym(d.gym);else if(d.newlog)editLog(d.newlog);else if(d.log)editLog("",d.log);else if(d.bk){const n=`2027-backup-${today}.json`,f=new File([JSON.stringify(store.dump())],n,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}});
 main.addEventListener("submit",e=>{e.preventDefault();add(e.target)});
 /* 注音、拼音選字時的 Enter 不算送出 */
 main.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||e.keyCode===229)&&e.target.closest("[data-add]")){const f=e.target.form,no=x=>{x.preventDefault();x.stopImmediatePropagation()};f.addEventListener("submit",no,{once:true});setTimeout(()=>f.removeEventListener("submit",no))}});
-/* 左右滑：換月、換週 */
-let sw=null;main.addEventListener("touchstart",e=>{const t=e.touches[0],z=e.target.closest("[data-swipe]");sw=z&&e.touches.length<2?{z:z.dataset.swipe,x:t.clientX,y:t.clientY}:null},{passive:true});
-main.addEventListener("touchend",e=>{const w=sw,t=e.changedTouches[0];sw=null;if(!w)return;const x=t.clientX-w.x,y=t.clientY-w.y,n=x<0?1:-1;if(Math.abs(x)<56||Math.abs(x)<2*Math.abs(y))return;if(w.z==="month"){if(month+n>0&&month+n<13)go("month-"+(month+n))}else{const k=monday(addDays(week,n*7));if(k!==week)go("week-"+k)}});
 const restore=v=>{try{store.load(JSON.parse(v));toast("Backup imported")}catch{toast("This isn’t a 2027 Planner backup")}};
 document.addEventListener("change",async e=>{if(!e.target.matches("[data-imp]"))return;const f=e.target.files[0];e.target.value="";if(f)restore(await f.text())});
 /* 貼上備份：iPhone 存檔案、找檔案太麻煩 */
