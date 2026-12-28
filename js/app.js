@@ -129,7 +129,7 @@ const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math
 /* Vision 板子：自己排過就用自己的位置，不然用預設排法。單位是板寬的 1% */
 const shipped=i=>window.Y27_APP?"":`photos/${i}.webp`,pic=i=>{const v=store.vision.get("v"+i)||{};return ph(v)||(v.off?"":shipped(i))};
 const board=()=>{const R=BOARD.r.map((r,i)=>{const v=store.vision.get("v"+i)||{};return ph(v)&&v.r>.2&&v.r<5?v.r:r}),L=Y27.collage(BOARD,R),ok=BOARD.r.map((_,i)=>pic(i));let own=null;
- try{const o=JSON.parse((store.meta.get("board")||{}).j||"null"),n=a=>a.every(Number.isFinite);if(o&&o.p.length===R.length&&o.p.every(n)&&n(o.y))own=o}catch{}
+ try{const o=JSON.parse((store.meta.get("board")||{}).j||"null"),n=a=>a.every(Number.isFinite);if(o&&o.p.length<=R.length&&o.p.every(n)&&n(o.y)){for(let i=o.p.length;i<R.length;i++){const p=L.P[i];o.p.push([p[0],p[1]*o.H/L.H,p[2],p[4]])}own=o}}catch{}
  const y=own?own.y:[BOARD.yr[0],BOARD.yr[1]*L.H/100,BOARD.yr[2],90];
  return{H:own?own.H:L.H,own,no:!!(own?own.no:BOARD.no),any:ok.some(Boolean),ok,R,over:L.over,y:[...y],P:(own?own.p.map(([x,y,w,z],i)=>[x,y,w,w*R[i],z]):L.P.map(p=>[...p]))}};
 const pc=(n,t)=>(n/t*100).toFixed(3)+"%",at=(p,H)=>`left:${pc(p[0],100)};top:${pc(p[1],H)};width:${pc(p[2],100)};height:${pc(p[3],H)};z-index:${p[4]}`;
