@@ -66,7 +66,7 @@ const P={
    if(!dots)dots=Y27.dotYear($("#dots"),{lit:set,today:n,intro:true,onPick:i=>openWeek(addDays("2027-01-01",i))});else dots.update({lit:set,today:n});
    part("yinfo",n<0?`${days(-n)} <br>until 2027`:n>364?`${days(set.size)} lit`:`Day ${n+1} <br>${days(set.size)} lit`);
    part("ycal",Y27.yearCal({lit:L,today}))}},
- list:{shell:()=>seg("list")+`<div class="wrap" style="padding-top:var(--space-4)"><section class="sec"><div><h1 class="t-title">Year goals</h1><p id="ycount"></p></div><div class="cols goalcols" id="ygoals"></div></section>${window.Y27_APP?`<section class="sec"><div><h2 class="t-title">Backup</h2><p class="t-caption">Your data lives only on this device. Export a copy before you switch phones or clear your browser.</p></div><div class="bk"><button class="btn second" data-bk="out">Export</button><label class="btn second filebtn"><input class="vh" id="bk-in" type="file" accept=".json,application/json">Import</label></div></section>`:""}</div>`,
+ list:{shell:()=>seg("list")+`<div class="wrap" style="padding-top:var(--space-4)"><section class="sec"><div><h1 class="t-title">Year goals</h1><p id="ycount"></p></div><div class="cols goalcols" id="ygoals"></div></section>${window.Y27_APP?`<section class="sec"><div><h2 class="t-title">Backup</h2><p class="t-caption">Your data lives only on this device. Export a copy before you switch phones or clear your browser.</p></div><div class="bk"><button class="btn second" data-bk="out">Export</button><label class="btn second filebtn"><input class="vh" id="bk-in" type="file" accept=".json,application/json">Import file</label></div><input class="input" id="bk-p" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste a backup here" aria-label="Paste a backup"></section>`:""}</div>`,
   fill(){const g=goals();part("ycount",`${g.filter(x=>x.d).length} / 25 done`);
    part("ygoals",["Work","Language","World","Money","Life"].map(c=>{const x=g.filter(y=>y.cat===c).sort((a,b)=>a.m-b.m);return`<section><h3 class="t-heading">${c}</h3><ul class="goals">${x.map(goalRow).join("")}</ul></section>`}).join(""))}},
  month:{shell:()=>`<canvas class="cover" id="cover"></canvas>
@@ -144,7 +144,10 @@ main.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.isComposing||e.keyCod
 /* 左右滑：換月、換週 */
 let sw=null;main.addEventListener("touchstart",e=>{const t=e.touches[0],z=e.target.closest("[data-swipe]");sw=z&&e.touches.length<2?{z:z.dataset.swipe,x:t.clientX,y:t.clientY}:null},{passive:true});
 main.addEventListener("touchend",e=>{const w=sw,t=e.changedTouches[0];sw=null;if(!w)return;const x=t.clientX-w.x,y=t.clientY-w.y,n=x<0?1:-1;if(Math.abs(x)<56||Math.abs(x)<2*Math.abs(y))return;if(w.z==="month"){if(month+n>0&&month+n<13)go("month-"+(month+n))}else{const k=monday(addDays(week,n*7));if(k!==week)go("week-"+k)}});
-document.addEventListener("change",async e=>{if(e.target.id!=="bk-in")return;const f=e.target.files[0];e.target.value="";if(!f)return;try{store.load(JSON.parse(await f.text()));toast("Backup imported")}catch{toast("This file isn’t a 2027 Planner backup")}});
+const restore=v=>{try{store.load(JSON.parse(v));toast("Backup imported")}catch{toast("This isn’t a 2027 Planner backup")}};
+document.addEventListener("change",async e=>{if(e.target.id!=="bk-in")return;const f=e.target.files[0];e.target.value="";if(f)restore(await f.text())});
+/* 貼上備份：iPhone 存檔案、找檔案太麻煩 */
+document.addEventListener("input",e=>{if(e.target.id!=="bk-p")return;const v=e.target.value.trim();if(!v.startsWith("{")||!v.endsWith("}"))return;e.target.value="";e.target.blur();restore(v)});
 addEventListener("hashchange",()=>{if(skip)skip=false;else route()});
 document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="n"&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!dlg.open&&!e.target.closest("input,textarea")){e.preventDefault();openNew()}});
 /* 過了午夜自動換成新的一天；正在打字就等打完 */
