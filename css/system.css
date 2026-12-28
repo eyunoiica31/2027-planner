@@ -222,12 +222,12 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .wk.none{grid-template-rows:0 48px 0}
 /* 週數放在左邊窄欄，不另外佔一列 */
 .mc{--wn:20px;padding-top:var(--space-1)}.mc-h{padding-left:var(--wn)}.wk{grid-template-columns:var(--wn) repeat(7,minmax(0,1fr));grid-template-rows:0 48px repeat(var(--rows),24px) 0}.wn{grid-area:2/1/3/2}.evs{grid-area:1/2/-1/-1}
-/* Bingo 格子：靠左，小標在左上，大字壓在左下 */
-.sq{align-items:flex-start;justify-content:space-between;text-align:left;padding:var(--space-1)}
-.sq span{letter-spacing:-.03em;line-height:1.2}.sq b,.bingo.big .sq b{font-size:var(--title);line-height:1;letter-spacing:-.03em}
-.sq b.n,.bingo.big .sq b.n{font-size:var(--display);line-height:.85;letter-spacing:-.05em}.sq b small{font-size:var(--caption);font-weight:600;letter-spacing:0;margin-left:2px}
-@media(max-width:359px){.sq{padding:6px 4px}.sq b,.bingo.big .sq b{font-size:var(--heading)}.sq b.n,.bingo.big .sq b.n{font-size:var(--title);line-height:1}}
-@media(min-width:900px){.bingo.big .sq{padding:12px}.sq b small{font-size:var(--heading)}.bingo.big .sq span{font-size:var(--body)}}
+/* Bingo 格子：靠左，小標在左上，大字在左下。數字和中文同一級，四邊留 12px */
+.sq{align-items:flex-start;justify-content:space-between;text-align:left;padding:12px}
+.sq span{letter-spacing:-.03em;line-height:1.2}.sq b{font-size:var(--heading);line-height:1.1;letter-spacing:-.02em}
+.sq b small{font-size:var(--caption);font-weight:600;letter-spacing:0;margin-left:2px}
+@media(max-width:359px){.sq{padding:var(--space-1)}}
+@media(min-width:900px){.bingo.big .sq{padding:var(--space-2)}.bingo.big .sq b{font-size:var(--title)}.bingo.big .sq span{font-size:var(--body)}}
 
 /* ---- 整頁海報：--g 底色、--f 上面的字。日期、切換、清單直接排在海報上 ---- */
 body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--f)}html:has(body.poster){background:var(--g)}
@@ -333,7 +333,7 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .sq b{font-weight:600}.sq span{color:var(--ink)}
 .sq.done{background:var(--stamp);color:var(--ink)}.sq.done span{color:var(--ink)}
 .sq.win{background:var(--ink);color:var(--bg)}.sq.win span{color:var(--bg)}
-@media(hover:hover){.sq:not(.win):hover{background:var(--pal-seashell)}.sq.win:hover span{color:var(--bg)}}.sq.is-hover{background:var(--pal-seashell)}
+@media(hover:hover){.sq:not(.win,.done):hover{background:var(--pal-seashell)}.sq.win:hover span{color:var(--bg)}}.sq.is-hover{background:var(--pal-seashell)}
 @media(min-width:900px){
  .seg{width:360px}.dayhero{padding:var(--space-4);grid-template-rows:auto 280px}
 }
@@ -352,15 +352,11 @@ body.poster{position:relative;min-height:100dvh;background:var(--g);color:var(--
 .blk.go{transform:translateY(-32px);opacity:0}
 /* 週和月的目標：一樣沒有底色 */
 .task{background:none;padding-inline:0}.task .txt{font-weight:500}.stack .tasks{gap:0}
-.did{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--space-2)}.did li{min-width:0;max-width:100%;display:flex;align-items:center}.did .bk-t{flex:none;height:44px;color:inherit;justify-content:center}
-.did button:not(.bk-t){display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;color:inherit;font-weight:500;text-align:left;border-radius:var(--radius)}.did svg{flex:none}.did span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(hover:hover){.did button:hover{text-decoration:underline;text-underline-offset:4px}}.did button:active{opacity:.6}
-.did li:last-child{animation:drop .3s cubic-bezier(.2,.8,.2,1)}@keyframes drop{from{transform:translateY(24px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.did li:last-child{animation:none}.blk{transition:none}}
+@media(prefers-reduced-motion:reduce){.blk{transition:none}}
 .dayhero{grid-template:auto 120px auto/1fr auto}.dayhero>div{grid-column:1/-1;min-width:0}.dayhero>div:empty{display:none}
 .task span.tick{cursor:default}
 button.tick::before{content:none}
-@media(min-width:900px){.blks{max-width:760px}.did{max-width:80%}.dayhero{grid-template:auto 200px auto/1fr auto}}
+@media(min-width:900px){.blks{max-width:760px}.dayhero{grid-template:auto 200px auto/1fr auto}}
 .add.big .input:hover,.add.big .input:focus{box-shadow:none}
 /* 材質：顆粒、角落的光、有厚度的點。只放在色塊、數字和完成的格子，清單和表單保持乾淨。
    文字在左上：左上往「文字的反色」加深或提亮，亮光只在右下角 */

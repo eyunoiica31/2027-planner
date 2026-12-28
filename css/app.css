@@ -34,7 +34,7 @@ dialog{border:0;padding:0 var(--space-2) var(--space-3);width:min(480px,calc(100
 dialog::backdrop{background:rgb(20 20 20/.5)}
 dialog form{display:grid;gap:var(--space-1)}
 dialog .step{justify-content:space-between;border-radius:var(--radius);background:var(--pal-seashell);padding:var(--space-1) var(--space-2);display:flex;align-items:center;gap:var(--space-2)}
-#toast{position:fixed;left:var(--space-2);right:var(--space-2);bottom:calc(108px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);color:var(--ink);font-weight:500;padding:4px 4px 4px var(--space-3);min-height:56px}
+#toast{position:fixed;left:var(--space-2);right:var(--space-2);width:fit-content;margin-inline:auto;font-size:var(--caption);line-height:1.5;bottom:calc(108px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:var(--space-1);color:var(--ink);font-weight:500;padding:0 var(--space-2);min-height:44px}
 #toast .btn{background:none;color:var(--primary);}
 #note{background:var(--ink);color:var(--bg);padding:var(--space-1) var(--space-2);font-size:var(--caption)}
 @media(min-width:900px){
@@ -43,7 +43,7 @@ dialog .step{justify-content:space-between;border-radius:var(--radius);backgroun
  .wrap{padding:0 var(--space-4)}.bar{padding:var(--space-2) var(--space-4)}
  .edge{padding-top:var(--space-4)}.hero{margin-top:var(--space-4)}.wh{height:auto;margin-top:var(--space-4)}
  .goalcols{grid-template-columns:repeat(2,minmax(0,1fr))}.goals button{min-height:64px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
- #toast{left:auto;right:var(--space-4);bottom:var(--space-4);min-width:320px}
+ #toast{left:auto;right:var(--space-4);bottom:var(--space-4);margin:0}
 }
 @media(min-width:1500px){.wrap,.bar{max-width:1504px;margin-inline:auto}}
 #mvw,#mvm{padding-inline:var(--space-1);margin-left:calc(-1*var(--space-1))}
@@ -67,7 +67,7 @@ dialog .seg{width:100%}.sh .glass{box-shadow:var(--glass-edge)}
 .bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:var(--space-1);max-width:480px}
 .mtop{display:grid;gap:var(--space-2)}.mtop>*{min-width:0}.mp{padding-top:var(--space-2)}
 .stack{display:grid;gap:var(--space-1);min-width:0}.stack>*{min-width:0}.stack>div:empty{display:none}.sd{justify-self:start;padding:0 var(--space-1);color:var(--ink-2)}.stack>.btn{justify-self:start}
-#toast .btn{padding:0 var(--space-2)}
+#toast:has(.btn){padding-right:4px}#toast .btn{padding:0 12px;min-height:44px;font-size:var(--caption)}
 .stack{align-content:start}
 dialog .row .warn{color:var(--pal-red)}
 .edge+.daily{padding-top:var(--space-2)}.daily{display:grid;gap:var(--space-1)}.daily>*{min-width:0}.daily .add.big{margin:0}.daily .empty{padding:var(--space-3) var(--space-1)}
