@@ -362,6 +362,8 @@ button.card:disabled{background:var(--line);border-color:var(--line);color:var(-
 .balls .pf.pf.pf{fill:url(#puff)}
 /* ---- 首頁：想到就記，一件事一行字，前面一顆有顏色的點，做完收進上面那天的框框 ---- */
 .blks{list-style:none;margin:0;padding:0}
+/* Later：按日期分組，日期對齊下面的字 */
+.dgrp h3{font-size:var(--body);font-weight:600;color:var(--ink-2);line-height:1.5;margin:0;padding-left:4px}.dgrp+.dgrp{margin-top:var(--space-3)}
 .blk{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;transition:transform .28s cubic-bezier(.5,0,.8,.4),opacity .28s}
 .blk .txt{text-align:left;width:100%;min-height:52px;padding:14px 0 14px 4px;font-size:var(--heading);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
 .blk .txt small{display:block;font-size:var(--caption);font-weight:400;line-height:1.5;color:var(--ink-2)}
