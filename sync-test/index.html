@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sync Test">
+<title>2027 Sync Test</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/192.png"><link rel="stylesheet" href="../css/system.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:430px;margin:0 auto;padding:max(32px,calc(env(safe-area-inset-top) + 16px)) 16px max(48px,env(safe-area-inset-bottom));display:grid;gap:32px}
+h1{font-size:var(--title);margin:0}h2{font-size:var(--heading);margin:0}p{margin:0;font-size:var(--body);line-height:1.5}
+section{display:grid;gap:16px}section .btn{width:100%}.lead{color:var(--ink-2);margin-top:8px}
+.psheet{display:grid;gap:16px;padding:16px;border-radius:12px!important;box-shadow:0 2px 8px rgb(60 40 20/.12)!important}.psheet::before{display:none}
+.psheet .field .input{width:100%;min-height:56px}
+output{display:block;font-size:var(--body);line-height:1.5;overflow-wrap:anywhere}output:empty{display:none}
+output[data-ok="1"]{color:var(--pal-green,#245e55);font-weight:600}output[data-ok="0"]{color:var(--pal-red);font-weight:600}
+</style></head><body><main>
+<header><h1>同步測試</h1><p class="lead" id="env"></p></header>
+<section class="psheet"><h2>1 登入 Google</h2>
+<label class="field"><span class="vh">用戶端 ID</span><input class="input" id="cid" placeholder="貼上用戶端 ID" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<button class="btn" id="go">登入</button><button class="btn second" id="pop">回不來的話，試另一種登入</button><output id="o1" role="status"></output></section>
+<section class="psheet"><h2>2 寫進試算表再讀回來</h2><p>會在你的雲端硬碟新增一份「2027 Sync Test」試算表，測完可以刪掉。</p>
+<button class="btn" id="rw" disabled>測試讀寫</button><output id="o2" role="status"></output></section>
+<section class="psheet"><h2>3 不用再輸入就能續登</h2><p>先做完第 1 步再按。畫面會閃一下再回來。</p>
+<button class="btn" id="re">測試續登</button><output id="o3" role="status"></output></section>
+</main><script>
+(()=>{const $=q=>document.querySelector(q),K="y27-synctest-",BACK=location.origin+location.pathname,SCOPE="https://www.googleapis.com/auth/drive.file";
+/* 登入憑證只放在記憶體，不存進手機 */
+let token="";const alone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+$("#env").textContent=alone?"從主畫面打開，可以開始測":"現在是在瀏覽器裡。請先加到主畫面，再從主畫面打開這頁來測。";
+const say=(n,ok,t)=>{const o=$("#o"+n);o.dataset.ok=ok===null?"":ok?1:0;o.textContent=t};
+const get=k=>{try{return localStorage.getItem(K+k)}catch{return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(K+k):localStorage.setItem(K+k,v)}catch{}};
+$("#cid").value=get("cid")||"";
+const WHY={access_denied:"你取消了，或這個帳號不在測試名單裡",interaction_required:"Google 要求重新登入一次",login_required:"Google 要求重新登入一次",consent_required:"Google 要求重新同意一次",account_selection_required:"有多個 Google 帳號，要先選一個"};
+const url=mode=>{const id=$("#cid").value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)){say(mode==="silent"?3:1,false,"用戶端 ID 不對。它的結尾是 .apps.googleusercontent.com");return null}
+ put("cid",id);const st=mode+"."+crypto.randomUUID();put("state",st);
+ const q=new URLSearchParams({client_id:id,redirect_uri:BACK,response_type:"token",scope:SCOPE,state:st,include_granted_scopes:"true"});if(mode==="silent")q.set("prompt","none");return"https://accounts.google.com/o/oauth2/v2/auth?"+q};
+const take=h=>{const want=get("state"),st=h.get("state")||"";put("state",null);const n=st.startsWith("silent")?3:1;
+ if(!want||want!==st)return say(1,false,"登入回傳的資料對不上，請再試一次");
+ if(h.get("error"))return say(n,false,"沒有成功："+(WHY[h.get("error")]||h.get("error")));
+ token=h.get("access_token")||"";if(!token)return say(n,false,"沒有拿到登入憑證，請再試一次");
+ $("#rw").disabled=false;say(n,true,(n===3?"續登成功":"登入成功，而且有回到這裡")+"，可用 "+Math.round((+h.get("expires_in")||0)/60)+" 分鐘")};
+const ch="BroadcastChannel"in window?new BroadcastChannel(K+"ch"):null;
+if(location.hash.length>1){const raw=location.hash.slice(1),h=new URLSearchParams(raw);history.replaceState(null,"",BACK);
+ if((h.get("state")||"").startsWith("popup")&&(window.opener||!alone)){ch?.postMessage(raw);if(window.opener)window.opener.postMessage({y27:raw},location.origin);say(1,null,"登入完成，請關掉這個視窗，回到剛才的畫面");setTimeout(()=>window.close(),300)}else take(h)}
+let got="";const recv=raw=>{if(typeof raw!=="string"||raw===got||!get("state"))return;got=raw;take(new URLSearchParams(raw))};
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data?.y27)recv(e.data.y27)});if(ch)ch.onmessage=e=>recv(e.data);
+$("#go").onclick=()=>{const u=url("redirect");if(u)location.assign(u)};$("#re").onclick=()=>{const u=url("silent");if(u)location.assign(u)};
+$("#pop").onclick=()=>{const u=url("popup");if(u&&!window.open(u,"y27login"))say(1,false,"視窗被擋住了")};
+const api=async(p,o={})=>{const r=await fetch("https://sheets.googleapis.com/v4/spreadsheets"+p,{...o,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error((r.status===403&&/has not been used|disabled/.test(j.error?.message||""))?"Google Sheets API 還沒開啟":(j.error?.message||"錯誤 "+r.status));return j};
+$("#rw").onclick=async()=>{const b=$("#rw");b.disabled=true;say(2,null,"測試中");try{
+ let id=get("sheet");if(!id){id=(await api("",{method:"POST",body:JSON.stringify({properties:{title:"2027 Sync Test"},sheets:[{properties:{title:"Test"}}]})})).spreadsheetId;put("sheet",id)}
+ const v="測試 "+new Date().toISOString();await api(`/${id}/values/Test!A1?valueInputOption=RAW`,{method:"PUT",body:JSON.stringify({values:[[v]]})});
+ const r=await api(`/${id}/values/Test!A1`);if(r.values?.[0]?.[0]!==v)throw Error("讀回來的內容不一樣");say(2,true,"寫入和讀取都成功")}
+ catch(e){if(/not found/i.test(e.message))put("sheet",null);say(2,false,"沒有成功："+e.message)}b.disabled=false}
+})()
+</script></body></html>
