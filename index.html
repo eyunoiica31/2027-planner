@@ -27,6 +27,7 @@
 <script>window.Y27_APP=true;if("serviceWorker"in navigator)addEventListener("load",()=>{const S=navigator.serviceWorker,D=document;let had=!!S.controller,neu=false,used=false;const busy=()=>D.querySelector("dialog[open]")||[...D.querySelectorAll("input:not([type=file]),textarea")].some(e=>e===D.activeElement||e.value),swap=()=>{if(neu&&!busy()){neu=false;location.reload()}};["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>used=true,true));S.addEventListener("controllerchange",()=>{if(!had){had=true;return}neu=true;if(!used)swap();if(neu)dispatchEvent(new Event("y27new"))});S.register("sw.js",{updateViaCache:"none"}).then(r=>D.addEventListener("visibilitychange",()=>{if(D.hidden)return;used=false;if(neu)swap();else r.update().catch(()=>{})}))});navigator.storage?.persist?.()</script>
 <script src="js/system.js"></script>
 <script src="js/data.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

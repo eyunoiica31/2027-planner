@@ -91,3 +91,4 @@ dialog .row .warn{color:var(--pal-red)}
 
 /* 手鍊頁 */
 .bwrap{position:relative;margin:0 -8px}.bwrap+h2{margin:var(--space-3) 0 var(--space-2)}
+.bk a.btn{text-decoration:none}#sync .bk .quiet{grid-column:1/-1}
