@@ -28,7 +28,7 @@ let token="";const alone=matchMedia("(display-mode: standalone)").matches||navig
 $("#env").textContent=alone?"從主畫面打開，可以開始測":"現在是在瀏覽器裡。請先加到主畫面，再從主畫面打開這頁來測。";
 const say=(n,ok,t)=>{const o=$("#o"+n);o.dataset.ok=ok===null?"":ok?1:0;o.textContent=t};
 const get=k=>{try{return localStorage.getItem(K+k)}catch{return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(K+k):localStorage.setItem(K+k,v)}catch{}};
-$("#cid").value=get("cid")||"";
+$("#cid").value=get("cid")||"1005296702474-nk1v4eu1ikqm7uqv9oq9jn3h9it9paat.apps.googleusercontent.com";
 const WHY={access_denied:"你取消了，或這個帳號不在測試名單裡",interaction_required:"Google 要求重新登入一次",login_required:"Google 要求重新登入一次",consent_required:"Google 要求重新同意一次",account_selection_required:"有多個 Google 帳號，要先選一個"};
 const url=mode=>{const id=$("#cid").value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)){say(mode==="silent"?3:1,false,"用戶端 ID 不對。它的結尾是 .apps.googleusercontent.com");return null}
  put("cid",id);const st=mode+"."+crypto.randomUUID();put("state",st);
