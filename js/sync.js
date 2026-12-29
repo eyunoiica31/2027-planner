@@ -58,6 +58,8 @@ const renew=async()=>{if(!S.on||S.need||live()||Date.now()-(S.tried||0)<6e4)retu
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>touched=true,true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(live()&&dirty())run();return}touched=false;live()?run():renew()});
 window.Y27Sync={
+ /* 換手機或重新加到主畫面時，備份檔帶著試算表編號，接回同一張，不另外開新的 */
+ get sheet(){return S.id||""},adopt(id){if(S.id||S.on||!/^[\w-]{20,80}$/.test(id||""))return;S.id=id;S.base={};keep()},
  get on(){return!!S.on},get url(){return S.id?"https://docs.google.com/spreadsheets/d/"+S.id+"/edit":""},
  get text(){return!S.on?state:S.need?"Google needs you to sign in again.":busy?"Syncing":state||(S.at?"Last synced "+new Date(S.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+(live()?".":". Tap Sync now to sync again."):"Not synced yet.")},
  changed(){if(!S.on)return;if(busy){again=true;return}clearTimeout(timer);timer=setTimeout(()=>live()&&dirty()&&run(),1200)},
