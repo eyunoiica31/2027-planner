@@ -54,7 +54,7 @@ const run=async()=>{
  if(again){again=false;if(dirty())run()}};
 /* 憑證一小時過期。打開手帳、還沒動手時才靜靜續登；先確定連得到 Google，免得停在打不開的頁面 */
 const renew=async()=>{if(!S.on||S.need||live()||Date.now()-(S.tried||0)<6e4)return;try{await fetch("https://accounts.google.com/generate_204",{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(2500)})}catch{return tell("You’re offline. Changes will sync later.")}
- if(!touched&&!document.hidden&&!document.querySelector("dialog[open]")&&![...document.querySelectorAll("input:not([type=file]),textarea")].some(e=>e===document.activeElement||e.value))leave(true)};
+ if(!touched&&!window.Y27.busy&&!document.hidden&&!document.querySelector("dialog[open]")&&![...document.querySelectorAll("input:not([type=file]),textarea")].some(e=>e===document.activeElement||e.value))leave(true)};
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>touched=true,true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(live()&&dirty())run();return}touched=false;live()?run():renew()});
 window.Y27Sync={

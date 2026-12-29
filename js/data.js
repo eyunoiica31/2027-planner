@@ -16,10 +16,15 @@ const ls=(k,v)=>{if(!window.Y27_APP)return null;try{if(v===undefined)return JSON
 const wait=(p,data,del)=>{if(!window.Y27_APP||data?.p?.length>2e5)return;const w=ls("-wait")||{};if(del)delete w[p];else w[p]={d:data||null};ls("-wait",w)};
 const copy=()=>ls("-copy",{at:Date.now(),...Object.fromEntries(NAMES.map(n=>[n,[...store[n]].filter(e=>!e[1].p)]))});
 store.savedAt=()=>ls("-copy")?.at||0;
+/* 照片一張存一格（vision/編號），加一張不必重寫全部。rev 每寫一次加一，回到前景時用來看別的視窗有沒有改過 */
+const PIC="vision/",RANGE=()=>IDBKeyRange.bound(PIC,PIC+"\uffff");let rev=0;
+const bumpRev=s=>{const q=s.get("rev");q.onsuccess=()=>{const n=(q.result||0)+1;s.put(n,"rev");if(rev===n-1)rev=n}};
+/* 舊版把照片全放在 vision 一包：同一筆交易裡拆開，中途失敗就整個不算，照片不會掉 */
+const split=()=>kv("readwrite",s=>{const q=s.get("vision");q.onsuccess=()=>{const a=q.result;if(!a?.length)return;a.forEach(([id,v])=>{const e=s.getKey(PIC+id);e.onsuccess=()=>{if(e.result===undefined)s.put(v,PIC+id)}});s.delete("vision");bumpRev(s)};return q});
 /* 只改這一筆：先讀出裝置上現有的，改完再放回去。就算畫面上的資料是舊的或沒讀到，也不會蓋掉其他紀錄 */
-const local=async(col,id,data)=>{try{await again(()=>kv("readwrite",s=>{const q=s.get(col);q.onsuccess=()=>{const m=new Map(q.result||[]);data?m.set(id,data):m.delete(id);s.put([...m],col)};return q}));if(pending.get(col+"/"+id)?.data===data){wait(col+"/"+id,null,true);copy()}if(pending.size<2)store.onNote("")}catch{store.onNote("That change didn’t save. Close the app, open it again and retry.")}};
+const local=async(col,id,data)=>{try{await again(()=>kv("readwrite",s=>{bumpRev(s);if(col==="vision")return data?s.put(data,PIC+id):s.delete(PIC+id);const q=s.get(col);q.onsuccess=()=>{const m=new Map(q.result||[]);data?m.set(id,data):m.delete(id);s.put([...m],col)};return q}));if(pending.get(col+"/"+id)?.data===data){wait(col+"/"+id,null,true);copy()}if(pending.size<2)store.onNote("")}catch{store.onNote("That change didn’t save. Close the app, open it again and retry.")}};
 /* 從裝置讀進畫面；還沒存完的那幾筆以畫面為準 */
-const pull=async()=>{const got=[];for(const n of NAMES)got.push(await again(()=>kv("readonly",s=>s.get(n)))||[]);NAMES.forEach((n,i)=>{const m=new Map(got[i]);for(const[p,t]of pending){const[c,...r]=p.split("/"),id=r.join("/");if(c===n)t.data?m.set(id,t.data):m.delete(id)}store[n]=m})};
+const pull=async()=>{const got=[];await again(split);rev=await again(()=>kv("readonly",s=>s.get("rev")))||0;for(const n of NAMES)if(n==="vision"){let K;const V=await again(()=>kv("readonly",s=>{const q=s.getAllKeys(RANGE());q.onsuccess=()=>K=q.result;return s.getAll(RANGE())}));got.push(V.map((v,i)=>[K[i].slice(PIC.length),v]))}else got.push(await again(()=>kv("readonly",s=>s.get(n)))||[]);NAMES.forEach((n,i)=>{const m=new Map(got[i]);for(const[p,t]of pending){const[c,...r]=p.split("/"),id=r.join("/");if(c===n)t.data?m.set(id,t.data):m.delete(id)}store[n]=m})};
 /* 備份：整包讀出或寫入 */
 store.dump=()=>({app:LS,v:1,...Object.fromEntries(NAMES.map(n=>[n,[...store[n]]]))});
 store.load=o=>{if(!o||o.app!==LS||!NAMES.every(n=>Array.isArray(o[n])&&o[n].every(e=>Array.isArray(e)&&typeof e[0]==="string"&&/^[\w-]+$/.test(e[0])&&e[1]&&typeof e[1]==="object")))throw Error("format");NAMES.forEach(n=>o[n].forEach(([k,v])=>{const e=store[n].get(k);store.save(n,k,n==="vision"&&!v.p&&!v.a&&e&&(e.p||e.a)?e:v)}))};
@@ -32,7 +37,7 @@ store.save=(col,id,data)=>{const p=col+"/"+id;if(data)store[col].set(id,data);el
  if(!db){clearTimeout(slow);let bad=false;try{await pull()}catch{bad=true}store.bad=bad;
   const old=ls("-copy"),w=ls("-wait")||{},lost=!bad&&old&&NAMES.every(n=>!store[n].size)?old:null;store.mode="local";if(bad)store.onNote("Couldn’t read your saved data. It’s still on this device. Close the app and open it again.");else if(!window.Y27_APP)store.onNote("Saved only in this browser for now.");open();if(!bad&&!old&&NAMES.some(n=>store[n].size))copy();if(lost)NAMES.forEach(n=>(lost[n]||[]).forEach(([k,v])=>store.save(n,k,v)));Object.entries(w).forEach(([p,x])=>{const i=p.indexOf("/");if(!pending.has(p)||lost)store.save(p.slice(0,i),p.slice(i+1),x.d)});store.onChange();window.Y27Sync?.start();
   /* 回到前景時重讀一次，另一個視窗改過的也會跟上 */
-  document.addEventListener("visibilitychange",async()=>{if(document.hidden||pending.size)return;const f=JSON.stringify(NAMES.map(n=>[...store[n]]));try{await pull();if(bad){bad=store.bad=false;store.onNote("")}if(JSON.stringify(NAMES.map(n=>[...store[n]]))!==f)store.onChange()}catch{}});return}
+  document.addEventListener("visibilitychange",async()=>{if(document.hidden||pending.size)return;try{if(!bad&&(await kv("readonly",s=>s.get("rev"))||0)===rev)return;await pull();if(bad){bad=store.bad=false;store.onNote("")}store.onChange()}catch{}});return}
  store.mode="db";open();let left=NAMES.length;
  NAMES.forEach(n=>{let first=true;db.collection(n).onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,d.data()]));for(const[p,t]of pending){const[c,id]=p.split("/");if(c===n)t.data?m.set(id,t.data):m.delete(id)}store[n]=m;if(first){first=false;if(!--left){clearTimeout(slow);store.onNote("")}}store.onChange()},()=>store.onNote("Couldn’t load your saved data. Reload to try again."))})})();
 }

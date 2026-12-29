@@ -16,7 +16,9 @@ const get=id=>store.tasks.get(id),byO=(a,b)=>(a.o||0)-(b.o||0),all=()=>[...store
 const open0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k<=today).sort(byO),tmr=()=>addDays(today,1),next0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k===tmr()).sort(byO),later0=()=>all().filter(t=>t.s==="d"&&!t.d&&t.k>tmr()).sort((a,b)=>a.k.localeCompare(b.k)||byO(a,b));
 const did=()=>[...all().filter(t=>t.d),...goals().filter(g=>g.d).map(g=>({goal:g.i,t:g.text,d:g.d,o:0}))].sort(byO);
 const goal=i=>{const g=GOALS[i],o=store.goals.get("g"+i)||{};return{i,big:o.b||g[0],small:o.b||o.l?o.l||"":g[1],text:o.t||g[2],cat:o.c||g[3],m:o.m||g[4],goal:o.g??(g[5]||0),n:o.n||0,d:o.d||"",at:o.at||0}};
-const ph=v=>/^data:image\/(?:jpeg|webp);base64,[\w+/=]+$/.test(v.p||"")?v.p:/^[\w-]+$/.test(v.a||"")?"/_blob/"+v.a:"";
+/* 照片存成文字，畫面上換成短網址：同一張只轉一次，翻頁時不用重讀幾百 KB 的字 */
+const urls=new WeakMap,blobUrl=v=>{let u=urls.get(v);if(!u){const[h,b]=v.p.split(","),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:h.slice(5,-7)}));urls.set(v,u)}return u};
+const ph=v=>/^data:image\/(?:jpeg|webp);base64,[\w+/=]+$/.test(v.p||"")?blobUrl(v):/^[\w-]+$/.test(v.a||"")?"/_blob/"+v.a:"";
 const goals=()=>GOALS.map((_,i)=>goal(i));
 const lit=()=>new Set(did().map(t=>t.d));
 const LINES=[...Array(5)].flatMap((_,r)=>[[0,1,2,3,4].map(c=>r*5+c),[0,1,2,3,4].map(c=>c*5+r)]).concat([[0,6,12,18,24],[4,8,12,16,20]]);
@@ -86,7 +88,8 @@ const bump=(kind,by)=>{let won="";if(by)for(const g of auto(kind)){const n=Math.
 const say=(msg,won,undo)=>toast(won?"Goal reached, charm added":msg,undo);
 const setGym=(k,v)=>{const a=weekN(k)>1;store.save("meta","w"+k,v?{n:1}:null);return bump("gym",(weekN(k)>1)-a)};
 const gym=k=>{const v=!worked(k),won=setGym(k,v);say(v?"Workout stamped":"Stamp removed",won,()=>setGym(k,!v))};
-const savePic=async(id,x)=>{const o=await shrink(x),d=window.Y27_APP?{p:await new Promise((r,j)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=j;q.readAsDataURL(o)})}:{a:(await(await claude.use("assets")).upload(o)).id};store.save("vision",id,{...d,r:o.ratio})};
+const picData=async x=>{const o=await shrink(x),d=window.Y27_APP?{p:await new Promise((r,j)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=j;q.readAsDataURL(o)})}:{a:(await(await claude.use("assets")).upload(o)).id};return{...d,r:o.ratio}};
+const savePic=async(id,x)=>{Y27.busy=true;try{store.save("vision",id,await picData(x))}finally{Y27.busy=false}};
 /* 首頁記的電影和書收進今天那本 */
 const bookM=()=>today<"2027"?1:today>"2027-12-31"?12:+today.slice(5,7);
 /* 哪天看完的。舊資料沒有記，用新增的那天，限制在那個月裡 */
@@ -139,7 +142,10 @@ const tapGoal=(i,b)=>{const g=goal(i),o=store.goals.get("g"+i)||null,back=()=>st
  if(k)return toast({film:"Counts movies from your monthly pages",book:"Counts books from your monthly pages",gym:"Counts weeks with two workouts"}[k]);
  const n=g.goal?g.n+1:g.n;if(g.goal&&n<g.goal){saveGoal(i,{n});return toast(`${n} of ${g.goal}`,back)}
  const R=b.getBoundingClientRect();saveGoal(i,{n,d:today,at:Date.now()});Y27.confetti(R.left+24,R.top);toast("Charm added",back)};
-const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise((r,x)=>c.toBlob(o=>o?r(Object.assign(o,{ratio:+(c.height/c.width).toFixed(3)})):x(Error("blob")),"image/jpeg",.86))};
+/* 手機照片原尺寸很大，解開一張就要上百 MB：交給 <img> 解碼，縮小後馬上放掉；讀不到再換另一種方法試一次 */
+const viaImg=async f=>{const u=URL.createObjectURL(f),i=new Image;try{i.src=u;await i.decode();return[i,i.naturalWidth,i.naturalHeight,()=>{i.src="";URL.revokeObjectURL(u)}]}catch(e){URL.revokeObjectURL(u);throw e}},viaBmp=async f=>{const b=await createImageBitmap(f);return[b,b.width,b.height,()=>b.close()]};
+const shrink=async f=>{const[b,w,h,free]=await viaImg(f).catch(()=>viaBmp(f)),k=Math.min(1,1200/Math.max(w,h)),c=document.createElement("canvas");
+ try{c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(b,0,0,c.width,c.height);free();const ratio=+(c.height/c.width).toFixed(3),o=await new Promise((r,x)=>c.toBlob(o=>o?r(o):x(Error("blob")),"image/jpeg",.84));return Object.assign(o,{ratio})}finally{c.width=c.height=0}};
 /* Vision 板子：自己排過就用自己的位置，不然用預設排法。單位是板寬的 1% */
 const shipped=i=>window.Y27_APP?"":`photos/${i}.webp`,pic=i=>{const v=store.vision.get("v"+i)||{};return ph(v)||(v.off?"":shipped(i))};
 const board=()=>{const R=BOARD.r.map((r,i)=>{const v=store.vision.get("v"+i)||{};return ph(v)&&v.r>.2&&v.r<5?v.r:r}),L=Y27.collage(BOARD,R),ok=BOARD.r.map((_,i)=>pic(i));let own=null;
@@ -157,9 +163,17 @@ const editPhoto=i=>{const next=i<0;if(next)i=Math.max(0,BOARD.r.findIndex((_,k)=
  $("#f-f").onchange=e=>{const n=e.target.files.length;$("#f-s").textContent=n?`${n} photo${n>1?"s":""} chosen. Tap the check to add.`:""};if(has)$("#f-del").onclick=()=>{store.save("vision",id,{off:1});dlg.close();toast("Photo removed",()=>store.save("vision",id,v))}};
 /* 書頁上的照片：每天一張，和 Vision 存在同一個地方，編號是 d＋日期 */
 /* 沒指定哪一張就是新增，可以一次選到滿三張 */
-const dayPhoto=(k,n)=>{const S3=daySlots(k),id=S3[n],v=id&&store.vision.get(id),f=document.createElement("input"),put=savePic;
- const pick=to=>{f.type="file";f.accept="image/*";f.multiple=to.length>1;f.onchange=async()=>{const all=[...f.files],fs=all.slice(0,to.length);if(!fs.length)return;const was=to.map(x=>[x,store.vision.get(x)||null]);let ok=0;toast(fs.length>1?`Adding ${fs.length} photos`:"Adding photo");for(const x of fs)try{await put(to[ok],x);ok++}catch{}
-   if(!ok)return toast("Couldn’t add that photo. Try a JPG or PNG.");toast(all.length>to.length?`Added ${ok}. A day holds 3 photos.`:ok<fs.length?`Added ${ok} of ${fs.length}`:ok>1?`${ok} photos added`:"Photo added",()=>was.slice(0,ok).forEach(([x,o])=>store.save("vision",x,o)))};f.click()},free=()=>S3.filter(x=>!ph(store.vision.get(x)||{}));
+/* 選照片的欄位一直掛在頁面上：沒掛上去的話，iPhone 會在選照片時把它回收，選完就沒反應 */
+const picker1=document.createElement("input");picker1.type="file";picker1.accept="image/*";picker1.className="vh";picker1.id="day-pic";picker1.tabIndex=-1;picker1.setAttribute("aria-hidden","true");document.body.append(picker1);
+const dayPhoto=(k,n)=>{const S3=daySlots(k),id=S3[n],v=id&&store.vision.get(id);
+ const pick=to=>{picker1.multiple=to.length>1;picker1.value="";Y27.busy=true;picker1.oncancel=()=>Y27.busy=false;
+  picker1.onchange=async()=>{const all=[...picker1.files],fs=all.slice(0,to.length);if(!fs.length){Y27.busy=false;return}
+   const was=to.map(x=>[x,store.vision.get(x)||null]),got=[];let bad=0;
+   /* 一張一張縮小，全部好了再一起放上去 */
+   for(let i=0;i<fs.length;i++){toast(fs.length>1?`Adding ${i+1} of ${fs.length}`:"Adding photo",null,"",60000);try{got.push(await picData(fs[i]))}catch{bad++}}
+   got.forEach((d,i)=>store.save("vision",to[i],d));Y27.busy=false;picker1.value="";const ok=got.length,undo=()=>was.slice(0,ok).forEach(([x,o])=>store.save("vision",x,o));
+   if(!ok)return toast(`Couldn’t read ${bad>1?"those photos":"that photo"}. Try again, or pick another.`);
+   toast(bad?`Added ${ok}. Couldn’t read ${bad}.`:all.length>to.length?`Added ${ok}. A day holds 3 photos.`:ok>1?`${ok} photos added`:"Photo added",undo)};picker1.click()},free=()=>S3.filter(x=>!ph(store.vision.get(x)||{}));
  if(!v){const t=free();return t.length&&pick(t)}
  sheet("Photo for "+md(k),"",`${free().length?'<button type="button" class="btn second" id="f-more">Add another</button>':""}<button type="button" class="btn second" id="f-ch">Replace this one</button><button type="button" class="btn quiet" id="f-del">Remove photo</button>`,()=>{},"");if($("#f-more"))$("#f-more").onclick=()=>{dlg.close();pick(free())};$("#f-ch").onclick=()=>{dlg.close();pick([id])};$("#f-del").onclick=()=>{dlg.close();store.save("vision",id,null);toast("Photo removed",()=>store.save("vision",id,v))}};
 /* ---- 事件 ---- */
