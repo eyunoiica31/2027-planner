@@ -52,17 +52,20 @@ const run=async()=>{
  catch(e){busy=false;if(e.code===404){S.id="";S.base={};keep();tell("The sheet is gone. Tap Sync now to make a new one.");return}
   tell(e.code===401?"":e.code==="head"||e.code===400?"The sheet’s layout changed, so syncing stopped. Undo that change in Google Sheets.":e.code?"Google didn’t accept the sync. Try again later.":"You’re offline. Changes will sync later.")}
  if(again){again=false;if(dirty())run()}};
-/* 憑證一小時過期。打開手帳、還沒動手時才靜靜續登；先確定連得到 Google，免得停在打不開的頁面 */
-const renew=async()=>{if(!S.on||S.need||live()||Date.now()-(S.tried||0)<6e4)return;try{await fetch("https://accounts.google.com/generate_204",{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(2500)})}catch{return tell("You’re offline. Changes will sync later.")}
- if(!touched&&!window.Y27.busy&&!document.hidden&&!document.querySelector("dialog[open]")&&![...document.querySelectorAll("input:not([type=file]),textarea")].some(e=>e===document.activeElement||e.value))leave(true)};
-["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>touched=true,true));
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(live()&&dirty())run();return}touched=false;live()?run():renew()});
+/* 憑證一小時過期。打開手帳、還沒動手時靜靜續登；動過手的，等有改動要傳、手停三秒再續登；先確定連得到 Google，免得停在打不開的頁面 */
+const renew=async late=>{if(!S.on||live())return;if(S.need)return ask();if(Date.now()-(S.tried||0)<6e4){if(late)rest(6e4);return}const m=moved;try{await fetch("https://accounts.google.com/generate_204",{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(2500)})}catch{return tell("You’re offline. Changes will sync later.")}
+ if((late?m===moved:!touched)&&!window.Y27.busy&&!document.hidden&&!document.querySelector("dialog[open]")&&![...document.querySelectorAll("input:not([type=file]),textarea")].some(e=>e===document.activeElement||e.value))leave(true);else if(late)rest(5e3)};
+let moved=0,idle,asked=false;const rest=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(S.on&&!live()&&dirty())renew(true)},ms)};
+/* 要使用者自己登入時，每次打開提醒一次 */
+const ask=()=>{if(asked)return;asked=true;dispatchEvent(new Event("y27ask"))};
+["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{touched=true;moved++;if(S.on&&!live()&&!S.need)rest(3e3)},true));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(live()&&dirty())run();return}touched=asked=false;live()?run():renew()});
 window.Y27Sync={
  /* 換手機或重新加到主畫面時，備份檔帶著試算表編號，接回同一張，不另外開新的 */
  get sheet(){return S.id||""},adopt(id){if(S.id||S.on||!/^[\w-]{20,80}$/.test(id||""))return;S.id=id;S.base={};keep()},
  get on(){return!!S.on},get url(){return S.id?"https://docs.google.com/spreadsheets/d/"+S.id+"/edit":""},
  get text(){return!S.on?state:S.need?"Google needs you to sign in again.":busy?"Syncing":state||(S.at?"Last synced "+new Date(S.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+(live()?".":". Tap Sync now to sync again."):"Not synced yet.")},
- changed(){if(!S.on)return;if(busy){again=true;return}clearTimeout(timer);timer=setTimeout(()=>live()&&dirty()&&run(),1200)},
+ changed(){if(!S.on)return;if(!live()){if(!dirty())return;S.need?ask():rest(3e3);return}if(busy){again=true;return}clearTimeout(timer);timer=setTimeout(()=>live()&&dirty()&&run(),1200)},
  go(){if(live())run();else leave(false)},
  off(){S={id:S.id,base:{}};keep();tell("")},
  start(){live()?run():renew()}};

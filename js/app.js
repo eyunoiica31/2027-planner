@@ -111,6 +111,8 @@ const route=()=>{const inp=$("[data-add=d] .input");if(inp)draft=inp.value;let[p
  $$("#nav a[data-p]").forEach(a=>a.dataset.p===tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  main.innerHTML=P[p].shell();P[p].fill();scrollTo(0,0);if(want)setTimeout(()=>page==="books"&&showBook(want),700)};
 let q=0;store.onChange=()=>{window.Y27Sync?.changed();if(!page||q)return;q=requestAnimationFrame(()=>{q=0;P[page].fill()})};
+/* 登入過期：待辦沒在同步，直接在畫面上說，一按就登入 */
+addEventListener("y27ask",()=>setTimeout(()=>toast("To-dos aren’t syncing",()=>Y27Sync.go(),"Sign in",15000),600));
 addEventListener("y27sync",()=>{if(page==="list")P.list.fill()});
 /* ---- 對話框 ---- */
 const sheet=(title,body,buttons,save,ok="Save")=>{dlg.className="psheet";dlg.innerHTML=`<form><header class="sh"><button type="button" class="sh-x" data-close>Cancel</button><h2 id="dt"></h2>${ok?`<button class="btn icon ok" aria-label="${ok}">${S("check")}</button>`:""}</header>${body}${buttons?`<div class="row">${buttons}</div>`:""}</form>`;$("#dt").textContent=title;$("form",dlg).onsubmit=e=>{e.preventDefault();if(save()!==false)dlg.close()};/* 打開時焦點放在面板本身，不要自動框住 Cancel */dlg.tabIndex=-1;dlg.showModal();if(!dlg.contains(document.activeElement)||document.activeElement.matches(".sh-x"))dlg.focus({preventScroll:true})};
